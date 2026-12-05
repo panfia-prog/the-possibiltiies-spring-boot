@@ -42,11 +42,11 @@ public class Paper {
     private PaperStatus status = PaperStatus.PENDING;
 
     private boolean catalogVisible;
-    private String submittedBy;           // see question 1 below
+    private String submittedBy;
     private LocalDateTime submittedAt;
     private String reviewedBy;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private Set<Category> categories = new HashSet<>();
 
     public int getId() { return id; }

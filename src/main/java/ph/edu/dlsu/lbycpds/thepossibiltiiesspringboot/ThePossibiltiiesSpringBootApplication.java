@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class ThePossibiltiiesSpringBootApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(ThePossibiltiiesSpringBootApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(ThePossibiltiiesSpringBootApplication.class, args);
+    }
 
 }

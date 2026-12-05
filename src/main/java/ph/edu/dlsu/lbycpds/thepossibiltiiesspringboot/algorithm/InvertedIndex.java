@@ -41,6 +41,9 @@ public class InvertedIndex {
     }
 
     // term -> (paperId -> how many times the term appears in that paper)
+    // Map<String, "List<Integer">> index = new HashMap<>();
+    // "List<Integer" - for the document IDs
+    // Example: index.put("healthcare", List.of(2, 5, 8));
     private final Map<String, Map<Integer, Integer>> postings = new HashMap<>();
     // paperId -> number of tokens in that paper
     private final Map<Integer, Integer> docLengths = new HashMap<>();

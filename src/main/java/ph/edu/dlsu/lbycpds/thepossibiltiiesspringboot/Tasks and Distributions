@@ -3,7 +3,7 @@ Nina: Accounts and security
     Account handling
 
     Student registration with first name, last name, email, password, password confirmation, SHS department and ID number.
-    Reject student emails that don't end in @dlsud.edu.ph.
+    Reject student emails that don't end in @dlsu.edu.ph.
     Admin registration with the same fields plus Librarian or Professor/Adviser.
     Admin registration code, read from application.properties through AppProperties.
     Login and logout for students and admins, with BCrypt password checking.

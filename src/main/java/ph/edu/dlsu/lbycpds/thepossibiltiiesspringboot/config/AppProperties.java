@@ -1,4 +1,5 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.config;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
@@ -6,10 +7,15 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "possibilities")
 public class AppProperties {
 
+    @Setter
     private String adminRegistrationCode = "ANIMO_ADMIN";
+    @Setter
     private String uploadDir = "uploads";
+    @Setter
     private int maxPdfSizeMb = 20;
+    @Setter
     private int resetTokenMinutes = 30;
+    @Setter
     private String baseUrl = "http://localhost:8080";
     private final FirstAdmin firstAdmin = new FirstAdmin();
 
@@ -47,32 +53,17 @@ public class AppProperties {
     public String getAdminRegistrationCode() {
         return adminRegistrationCode; }
 
-    public void setAdminRegistrationCode(String v) {
-        this.adminRegistrationCode = v; }
-
     public String getUploadDir() {
         return uploadDir; }
-
-    public void setUploadDir(String v) {
-        this.uploadDir = v; }
 
     public int getMaxPdfSizeMb() {
         return maxPdfSizeMb; }
 
-    public void setMaxPdfSizeMb(int v) {
-        this.maxPdfSizeMb = v; }
-
     public int getResetTokenMinutes() {
         return resetTokenMinutes; }
 
-    public void setResetTokenMinutes(int v) {
-        this.resetTokenMinutes = v; }
-
     public String getBaseUrl() {
         return baseUrl; }
-
-    public void setBaseUrl(String v) {
-        this.baseUrl = v; }
 
     public FirstAdmin getFirstAdmin() {
         return firstAdmin; }

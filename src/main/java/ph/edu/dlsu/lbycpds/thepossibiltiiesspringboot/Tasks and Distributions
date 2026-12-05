@@ -1,0 +1,31 @@
+Nina: Accounts and security
+    Student registration: first name, last name, email, password, confirm password, SHS department, ID number. Email must end in @dlsud.edu.ph.
+    Admin registration: same fields plus librarian or professor/adviser. Gate it with a default admin code stored in application.properties, and tell the admin to change it.
+    Login and logout: BCrypt checking, session handling, redirect by role.
+    Forgot password: PasswordResetToken, EmailService, reset view.
+    Switch account: SessionAccountManager and the AccountSwitcher component.
+    Login records: LoginRecord written on each attempt, plus LoginRecordsView.
+    Admin registrations view: RegistrationsView listing accounts.
+    Admin types: role checks used across the site (Librarian vs Professor/Adviser).
+    Security config: SecurityConfig, RouteGuard, route protection, DataInitializer for a first admin.
+    Owns: config/, service/account/, view/auth/, User, Student, Admin, LoginRecord, PasswordResetToken.
+Fia: Paper core and admin workflow
+    Paper entity and repository: call number, title, year, citation, PDF path, status.
+    Storage: FileStorageService and the upload folder.
+    PDF viewer: PdfViewerView, blocked for archived papers.
+    Submit paper: SubmitPaperView, PaperSubmissionForm, FIFO pending queue.
+    Approval flow: approve, reject and edit by Professor/Adviser.
+    Archive: Librarian archives and controls catalog visibility.
+    Categories: Category, CategoryService, seeded list.
+    Sorting and filtering: MergeSorter, PaperComparators, PaperSortService; filter by date, author and strand.
+    Admin views: DashboardView, SubmissionsView, ArchiveView.
+    Owns: Paper, PaperStatus, Category, service/paper/ core classes, view/admin/ (except RegistrationsView and LoginRecordsView).
+Gilian: Discovery and student features
+    Keyword search: InvertedIndex, Bm25Scorer, priority queue for top results, PaperSearchService, SearchBar.
+    Browse and detail views: BrowseView, PaperDetailView, PaperCard.
+    Paper of the day: PaperOfTheDayService and the home banner.
+    Personal collections: PaperCollection, CollectionService, MyCollectionsView.
+    Recently read: ReadingHistory, ReadingHistoryService, RecentlyReadView.
+    Recommended papers: RecommendationService and the home section.
+    Home page: HomeView that combines all of the above.
+    Owns: algorithm/InvertedIndex, algorithm/Bm25Scorer, PaperSearchService, PaperOfTheDayService, RecommendationService, CollectionService, ReadingHistoryService, PaperCollection, ReadingHistory, view/student/ (except SubmitPaperView and PdfViewerView), view/components/PaperCard, view/components/SearchBar.

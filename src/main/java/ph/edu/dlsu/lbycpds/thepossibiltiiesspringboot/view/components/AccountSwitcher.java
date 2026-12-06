@@ -48,7 +48,7 @@ public class AccountSwitcher extends HorizontalLayout {
             });
         }
 
-        sub.add(new Hr());
+        sub.addComponent(new Hr()); // changed .add to .addComponent
         sub.addItem("Add another account", e -> go("login?add=true"));
 
         sub.addItem("Sign out", e -> {

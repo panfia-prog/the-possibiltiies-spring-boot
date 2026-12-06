@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-// Saves login attempts and reads them back for the admin page.
 @Service
 public class LoginRecordService {
 
@@ -19,15 +18,12 @@ public class LoginRecordService {
     public LoginRecordService(LoginRecordRepository repo) { this.repo = repo; }
 
     // called by AuthService on every login attempt
-    // user is null if the email has no account
     public void record(String email, User userOrNull, boolean success, String reason, String ip) {
         repo.save(new LoginRecord(email, userOrNull, success, reason, ip));
     }
 
-    // the 50 newest attempts, newest first
     public List<LoginRecord> findRecent() { return repo.findTop50ByOrderByTimestampDesc(); }
 
-    // all attempts of one user
     public List<LoginRecord> findByUser(User user) { return repo.findByUser(user); }
 }
 

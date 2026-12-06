@@ -1,8 +1,5 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.auth;
 
-// Handling: Calls registerAdmin
-// Contains: Fields for AdminRegistrationForm, an admin type selector and an admin code field.
-
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto.AdminRegistrationForm;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.exception.ValidationException;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.AdminType;
@@ -17,7 +14,6 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.shared.HasValidation;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -28,9 +24,8 @@ import com.vaadin.flow.router.RouterLink;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
-// Admin sign up page. Same as the student page, plus the admin type
-// and the admin registration code (the shared code from application.properties).
 @Route("register-admin")
 @PageTitle("Admin sign up | The Possibilities")
 public class AdminRegistrationView extends VerticalLayout {
@@ -38,7 +33,6 @@ public class AdminRegistrationView extends VerticalLayout {
     public AdminRegistrationView(RegistrationService registration) {
         setAlignItems(FlexComponent.Alignment.CENTER);
 
-        // the input fields
         TextField first = new TextField("First name");
         TextField last = new TextField("Last name");
         EmailField email = new EmailField("Email (@dlsud.edu.ph)");
@@ -53,7 +47,6 @@ public class AdminRegistrationView extends VerticalLayout {
         PasswordField password = new PasswordField("Password (min 8 characters)");
         PasswordField confirm = new PasswordField("Confirm password");
 
-        // connects each field to a field of AdminRegistrationForm
         Binder<AdminRegistrationForm> binder = new Binder<>();
         binder.forField(first).bind(AdminRegistrationForm::getFirstName, AdminRegistrationForm::setFirstName);
         binder.forField(last).bind(AdminRegistrationForm::getLastName, AdminRegistrationForm::setLastName);
@@ -65,17 +58,28 @@ public class AdminRegistrationView extends VerticalLayout {
         binder.forField(password).bind(AdminRegistrationForm::getPassword, AdminRegistrationForm::setPassword);
         binder.forField(confirm).bind(AdminRegistrationForm::getConfirmPassword, AdminRegistrationForm::setConfirmPassword);
 
-        // field names used by ValidationException -> the field to show the error on
-        Map<String, HasValidation> fields = new LinkedHashMap<>();
-        fields.put("firstName", first);
-        fields.put("lastName", last);
-        fields.put("email", email);
-        fields.put("idNumber", idNumber);
-        fields.put("department", department);
-        fields.put("adminType", type);
-        fields.put("registrationCode", code);
-        fields.put("password", password);
-        fields.put("confirmPassword", confirm);
+        Map<String, Consumer<String>> errors = new LinkedHashMap<>();
+        errors.put("firstName", msg -> { first.setErrorMessage(msg); first.setInvalid(true); });
+        errors.put("lastName", msg -> { last.setErrorMessage(msg); last.setInvalid(true); });
+        errors.put("email", msg -> { email.setErrorMessage(msg); email.setInvalid(true); });
+        errors.put("idNumber", msg -> { idNumber.setErrorMessage(msg); idNumber.setInvalid(true); });
+        errors.put("department", msg -> { department.setErrorMessage(msg); department.setInvalid(true); });
+        errors.put("adminType", msg -> { type.setErrorMessage(msg); type.setInvalid(true); });
+        errors.put("registrationCode", msg -> { code.setErrorMessage(msg); code.setInvalid(true); });
+        errors.put("password", msg -> { password.setErrorMessage(msg); password.setInvalid(true); });
+        errors.put("confirmPassword", msg -> { confirm.setErrorMessage(msg); confirm.setInvalid(true); });
+
+        Runnable clearErrors = () -> {
+            first.setInvalid(false);
+            last.setInvalid(false);
+            email.setInvalid(false);
+            idNumber.setInvalid(false);
+            department.setInvalid(false);
+            type.setInvalid(false);
+            code.setInvalid(false);
+            password.setInvalid(false);
+            confirm.setInvalid(false);
+        };
 
         FormLayout form = new FormLayout(first, last, email, idNumber, department, type, code, password, confirm);
         form.setMaxWidth("640px");
@@ -83,7 +87,7 @@ public class AdminRegistrationView extends VerticalLayout {
         form.setColspan(email, 2);
 
         Button submit = new Button("Create admin account", e -> {
-            FormErrors.clear(fields);
+            clearErrors.run();
 
             AdminRegistrationForm f = new AdminRegistrationForm();
             binder.writeBeanIfValid(f);
@@ -92,12 +96,20 @@ public class AdminRegistrationView extends VerticalLayout {
                 Notification.show("Admin account created. You can log in now.");
                 UI.getCurrent().navigate(LoginView.class);
             } catch (ValidationException ex) {
-                FormErrors.show(ex, fields);
+                showError(ex, errors);
             }
         });
         submit.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
         add(new H2("Admin sign up"), form, submit, new RouterLink("Back to log in", LoginView.class));
     }
-}
 
+    private void showError(ValidationException ex, Map<String, Consumer<String>> errors) {
+        Consumer<String> target = ex.getField() == null ? null : errors.get(ex.getField());
+        if (target == null) {
+            Notification.show(ex.getMessage());
+        } else {
+            target.accept(ex.getMessage());
+        }
+    }
+}

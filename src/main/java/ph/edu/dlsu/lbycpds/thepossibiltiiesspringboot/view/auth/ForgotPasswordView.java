@@ -15,8 +15,6 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 
-// Forgot password page: the user types their email and we send a reset link.
-// The message is always the same, so nobody can tell whether an email has an account.
 @Route("forgot-password")
 @PageTitle("Forgot password | The Possibilities")
 public class ForgotPasswordView extends VerticalLayout {

@@ -37,21 +37,17 @@ public class RegistrationsView extends VerticalLayout implements BeforeEnterObse
         this.auth = auth;
         setSizeFull();
 
-        // get all the accounts once
         List<User> all = registration.findAllAccounts();
 
-        // the table and its columns
         Grid<User> grid = new Grid<>(User.class, false);
         grid.addColumn(User::getFullName).setHeader("Name").setSortable(true);
         grid.addColumn(User::getEmail).setHeader("Email").setSortable(true);
         grid.addColumn(User::getRole).setHeader("Role").setSortable(true);
-        // details = ID number / department, plus the admin type if the account is an admin
         grid.addColumn(u -> u.getIdNumber() + " / " + u.getDepartment()
                 + (u instanceof Admin a ? " / " + a.getAdminType().getLabel() : "")).setHeader("Details");
         grid.addColumn(u -> u.getCreatedAt().format(FMT)).setHeader("Registered");
         grid.setItems(all);
 
-        // search box: keeps only the accounts whose name or email contains the typed text
         TextField filter = new TextField();
         filter.setPlaceholder("Search name or email...");
         filter.setClearButtonVisible(true);
@@ -65,7 +61,6 @@ public class RegistrationsView extends VerticalLayout implements BeforeEnterObse
         add(new H2("Registrations"), filter, grid);
     }
 
-    // runs before the page opens: anyone who is not a librarian is sent back to the dashboard
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
         if (!auth.isLibrarian()) {

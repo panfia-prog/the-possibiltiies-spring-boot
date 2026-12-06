@@ -21,8 +21,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.List;
 
-// Creates student and admin accounts. All the checks are done here (not in the views),
-// and each error says which field it is about so the form can show it under that field.
 @Service
 public class RegistrationService {
 
@@ -38,7 +36,6 @@ public class RegistrationService {
         this.props = props;
     }
 
-    // check the fields, hash the password, save the student
     @Transactional
     public Student registerStudent(StudentRegistrationForm f) {
         String email = validateCommon(f.getFirstName(), f.getLastName(), f.getEmail(), f.getDepartment(),
@@ -49,7 +46,6 @@ public class RegistrationService {
         return users.save(s);
     }
 
-    // same as the student one, plus the admin type and the admin registration code
     @Transactional
     public Admin registerAdmin(AdminRegistrationForm f) {
         String email = validateCommon(f.getFirstName(), f.getLastName(), f.getEmail(), f.getDepartment(),
@@ -63,17 +59,14 @@ public class RegistrationService {
         return users.save(a);
     }
 
-    // all accounts, newest first (for the Registrations page)
     public List<User> findAllAccounts() { return users.findAllByOrderByCreatedAtDesc(); }
 
-    // password rules, also used when resetting a password
     public static void validatePassword(String password, String confirm) {
         if (password == null || password.length() < MIN_PASSWORD_LENGTH)
             throw new ValidationException("password", "Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
         if (!password.equals(confirm)) throw new ValidationException("confirmPassword", "Passwords do not match.");
     }
 
-    // checks the fields that students and admins both fill in, and returns the cleaned-up email
     private String validateCommon(String firstName, String lastName, String rawEmail, Department department,
                                   String rawIdNumber, String password, String confirmPassword) {
         if (isBlank(firstName)) throw new ValidationException("firstName", "First name is required.");
@@ -81,7 +74,7 @@ public class RegistrationService {
 
         String email = EmailValidator.normalize(rawEmail);
         if (!EmailValidator.isValidFormat(email)) throw new ValidationException("email", "Please enter a valid email address.");
-        if (!EmailValidator.isDlsudEmail(email)) throw new ValidationException("email", "Only @dlsud.edu.ph email addresses are allowed.");
+        if (!EmailValidator.isDlsuEmail(email)) throw new ValidationException("email", "Only @dlsud.edu.ph email addresses are allowed.");
         if (users.existsByEmail(email)) throw new ValidationException("email", "An account with that email already exists.");
 
         if (department == null) throw new ValidationException("department", "Please choose your SHS department.");
@@ -94,7 +87,6 @@ public class RegistrationService {
         return email;
     }
 
-    // compares the typed admin code with the real one from application.properties
     private boolean codeMatches(String given) {
         if (given == null) return false;
         byte[] a = given.trim().getBytes(StandardCharsets.UTF_8);

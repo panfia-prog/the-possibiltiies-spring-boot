@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 
 @Component
 @ConfigurationProperties(prefix = "possibilities")
-// Automatically generates the getters and setters
 @Data
 public class AppProperties {
 

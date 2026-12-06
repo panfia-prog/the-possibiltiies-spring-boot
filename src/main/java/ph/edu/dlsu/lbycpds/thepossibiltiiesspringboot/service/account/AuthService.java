@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
-// Handles logging in and out. It also has the role checks that the other services and views use
 @Service
 public class AuthService {
 
@@ -33,13 +32,6 @@ public class AuthService {
         this.session = session;
     }
 
-    // How it works:
-    // 1. check the email
-    // 2. find the user
-    // 3. compare the password with the saved hash
-    // 4. check the account is enabled
-    // save a login record and add the user to the session
-    // note: every attempt (passed or failed) gets a LoginRecord.
     public User login(String rawEmail, String rawPassword) {
         String email = EmailValidator.normalize(rawEmail);
         String ip = currentIp();
@@ -48,10 +40,9 @@ public class AuthService {
             throw new ValidationException("Please enter your email and password.");
         }
 
-        // only @dlsu.edu.ph emails are allowed to log in
-        if (!EmailValidator.isDlsudEmail(email)) {
+        if (!EmailValidator.isDlsuEmail(email)) {
             records.record(email, null, false, "Wrong email domain", ip);
-            throw new ValidationException("Only " + EmailValidator.DLSUD_DOMAIN + " accounts can log in.");
+            throw new ValidationException("Only " + EmailValidator.DLSU_DOMAIN + " accounts can log in.");
         }
 
         User user = users.findByEmail(email).orElse(null);

@@ -1,8 +1,5 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.auth;
 
-// Handling: Binds the form, calls RegistrationService.registerStudent, and shows ValidationException messages on the matching field.
-// Contains: Fields for StudentRegistrationForm, with the department as a ComboBox.
-
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto.StudentRegistrationForm;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.exception.ValidationException;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
@@ -16,7 +13,6 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.shared.HasValidation;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -27,9 +23,9 @@ import com.vaadin.flow.router.RouterLink;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
-// Student sign up page. The view only collects what the user typed;
-// RegistrationService does the checking.
+
 @Route("register")
 @PageTitle("Student sign up | The Possibilities")
 public class StudentRegistrationView extends VerticalLayout {
@@ -37,7 +33,6 @@ public class StudentRegistrationView extends VerticalLayout {
     public StudentRegistrationView(RegistrationService registration) {
         setAlignItems(FlexComponent.Alignment.CENTER);
 
-        // the input fields
         TextField first = new TextField("First name");
         TextField last = new TextField("Last name");
         EmailField email = new EmailField("Email (@dlsud.edu.ph)");
@@ -48,7 +43,6 @@ public class StudentRegistrationView extends VerticalLayout {
         PasswordField password = new PasswordField("Password (min 8 characters)");
         PasswordField confirm = new PasswordField("Confirm password");
 
-        // the binder connects each field to a field of StudentRegistrationForm
         Binder<StudentRegistrationForm> binder = new Binder<>();
         binder.forField(first).bind(StudentRegistrationForm::getFirstName, StudentRegistrationForm::setFirstName);
         binder.forField(last).bind(StudentRegistrationForm::getLastName, StudentRegistrationForm::setLastName);
@@ -58,15 +52,24 @@ public class StudentRegistrationView extends VerticalLayout {
         binder.forField(password).bind(StudentRegistrationForm::getPassword, StudentRegistrationForm::setPassword);
         binder.forField(confirm).bind(StudentRegistrationForm::getConfirmPassword, StudentRegistrationForm::setConfirmPassword);
 
-        // field names used by ValidationException -> the field to show the error on
-        Map<String, HasValidation> fields = new LinkedHashMap<>();
-        fields.put("firstName", first);
-        fields.put("lastName", last);
-        fields.put("email", email);
-        fields.put("idNumber", idNumber);
-        fields.put("department", department);
-        fields.put("password", password);
-        fields.put("confirmPassword", confirm);
+        Map<String, Consumer<String>> errors = new LinkedHashMap<>();
+        errors.put("firstName", msg -> { first.setErrorMessage(msg); first.setInvalid(true); });
+        errors.put("lastName", msg -> { last.setErrorMessage(msg); last.setInvalid(true); });
+        errors.put("email", msg -> { email.setErrorMessage(msg); email.setInvalid(true); });
+        errors.put("idNumber", msg -> { idNumber.setErrorMessage(msg); idNumber.setInvalid(true); });
+        errors.put("department", msg -> { department.setErrorMessage(msg); department.setInvalid(true); });
+        errors.put("password", msg -> { password.setErrorMessage(msg); password.setInvalid(true); });
+        errors.put("confirmPassword", msg -> { confirm.setErrorMessage(msg); confirm.setInvalid(true); });
+
+        Runnable clearErrors = () -> {
+            first.setInvalid(false);
+            last.setInvalid(false);
+            email.setInvalid(false);
+            idNumber.setInvalid(false);
+            department.setInvalid(false);
+            password.setInvalid(false);
+            confirm.setInvalid(false);
+        };
 
         FormLayout form = new FormLayout(first, last, email, idNumber, department, password, confirm);
         form.setMaxWidth("640px");
@@ -74,9 +77,8 @@ public class StudentRegistrationView extends VerticalLayout {
         form.setColspan(email, 2);
 
         Button submit = new Button("Create account", e -> {
-            clearErrors(fields);
+            clearErrors.run();
 
-            // copy what was typed into a form object, then send it to the service
             StudentRegistrationForm f = new StudentRegistrationForm();
             binder.writeBeanIfValid(f);
             try {
@@ -84,7 +86,7 @@ public class StudentRegistrationView extends VerticalLayout {
                 Notification.show("Account created. You can log in now.");
                 UI.getCurrent().navigate(LoginView.class);
             } catch (ValidationException ex) {
-                showError(ex, fields);   // error appears under the matching field
+                showError(ex, errors);   // error appears under the matching field
             }
         });
         submit.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -93,21 +95,12 @@ public class StudentRegistrationView extends VerticalLayout {
                 new RouterLink("Already have an account? Log in", LoginView.class));
     }
 
-    // removes the red error marks from all the fields
-    private void clearErrors(Map<String, HasValidation> fields) {
-        fields.values().forEach(f -> f.setInvalid(false));
-    }
-
-    // the exception carries a field name (like "email"). We find that field and show the message there.
-    // If there is no field name, we just show a notification.
-    private void showError(ValidationException ex, Map<String, HasValidation> fields) {
-        HasValidation target = ex.getField() == null ? null : fields.get(ex.getField());
+    private void showError(ValidationException ex, Map<String, Consumer<String>> errors) {
+        Consumer<String> target = ex.getField() == null ? null : errors.get(ex.getField());
         if (target == null) {
             Notification.show(ex.getMessage());
         } else {
-            target.setErrorMessage(ex.getMessage());
-            target.setInvalid(true);
+            target.accept(ex.getMessage());
         }
     }
 }
-

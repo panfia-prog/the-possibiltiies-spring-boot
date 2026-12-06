@@ -16,9 +16,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-// Seeds initial categories and sample approved papers into the database on startup.
-// Implements CommandLineRunner so Spring Boot executes run() right after the application context loads
-
 @Component
 public class DataInitializer implements CommandLineRunner {
 
@@ -34,14 +31,11 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        // Order matters: seed categories first so sample papers can reference them
         seedCategories();
         seedSamplePapers();
     }
 
-    // Adds the default academic categories if the categories table is currently empty
     private void seedCategories() {
-        // Exit early to avoid duplicate categories on app restart
         if (categories.count() > 0) return;
 
         for (String name : List.of("Science and Technology", "Social Sciences", "Business and Economics",
@@ -51,55 +45,53 @@ public class DataInitializer implements CommandLineRunner {
         log.info("Seeded {} categories", categories.count());
     }
 
-    // Adds three sample approved STEM papers if the papers table is currently empty
     private void seedSamplePapers() {
-        // Exit early to avoid duplicating sample papers on app restart
         if (papers.count() > 0) return;
 
-        // Fetch existing categories
-        // exit early if none exist since papers require a category
+        // gets existing categories
         List<Category> cats = categories.findAll();
         if (cats.isEmpty()) return;
 
-        // Sample records ordered as: {call number, title, authors, abstract, year}
+        // {call number, title, authors, abstract, year}
+        // {call number, title, authors, abstract, year}
         String[][] samples = {
-                {"SEED-0001",
-                        "Analyzing the Theoretical and Measured Resistance of a Potentiometer in a " +
-                                "Series Circuit",
+                {"STEM-2025-001",
+                        "Analyzing the Theoretical and Measured Resistance of a Potentiometer in a Series Circuit",
                         "Kristinne De Vijfde Pelayo, Cielou Raya, Sofia Tomas and Angel Torralba",
                         "This study aimed to determine the accuracy of the theoretical resistance by comparing the percent difference between it and the actual resistance.",
                         "2025"},
-                {"SEED-0002",
+                {"STEM-2024-002",
                         "Correlation of Global Temperatures and Typhoons in the Philippines",
                         "Mackxene Costa, Lorenzo Cruz, Sofia Tomas, Angel Torralba",
                         "This study aimed to find the correlation between the frequency and average peak intensity of typhoons with the global temperature anomaly.",
                         "2024"},
-                {"SEED-0003",
-                        "Sustained Operating Tracked Environment Resistant Incident Automaton " +
-                                "(SOTERIA): A Search-Focused Amphibious Robot for Flood Disasters",
-                        "TODO: real authors",                                        // TODO replace
-                        "TODO: real abstract",                                       // TODO replace
-                        "2024"}
+                {"STEM-2023-003",
+                        "Sustained Operating Tracked Environment Resistant Incident Automaton (SOTERIA): A Search-Focused Amphibious Robot for Flood Disasters",
+                        "Sofia Tomas, Lorenzo Cruz and Julleanne Torralba",
+                        "The prototype smoothly traverses through dirt and a mix of dirt and gravel but struggles with obstacles.",
+                        "2023"},
+                {"STEM-2026-004",
+                        "Analyzing Solutions with a DIY 3D-Printed Spectrometer Utilizing LEDs and a Python-based Analysis Software",
+                        "Sofia Tomas and Cielou Raya",
+                        "This study aimed to design and construct a low-cost DIY spectrometer with a 3D-printed housing utilizing an ESP32-CAM, DVD diffraction grating, and different colored LEDs.",
+                        "2026"}
         };
 
         for (String[] s : samples) {
             Paper p = new Paper();
-            p.setCallNumber(s[0]);                                          // Required unique catalog identifier
+            p.setCallNumber(s[0]);
             p.setTitle(s[1].trim());
             p.setAuthors(s[2].trim());
             p.setAbstractText(s[3].trim());
             p.setYear(Integer.parseInt(s[4]));
-            // Auto-format a standard bibliographic citation from authors, year, and title
             p.setCitation(s[2].trim() + " (" + s[4] + "). " + s[1].trim() + ".");
             p.setDepartment(Department.STEM);
-            // Mark as APPROVED and visible so these sample records appear immediately in the public catalog
             p.setStatus(PaperStatus.APPROVED);
             p.setCatalogVisible(true);
             p.setSubmittedBy("seed");
             p.setSubmittedAt(LocalDateTime.now());
             p.setReviewedBy("seed");
 
-            // Attach the first seeded category ("Science and Technology") to match the STEM department
             Set<Category> set = new HashSet<>();
             set.add(cats.get(0));
             p.setCategories(set);

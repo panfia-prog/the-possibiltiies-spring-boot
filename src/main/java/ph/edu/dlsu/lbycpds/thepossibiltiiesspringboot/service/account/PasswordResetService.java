@@ -23,9 +23,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Optional;
 
-// Forgot password / reset password.
-// The code in the emailed link is random. We only save a SHA-256 copy of it,
-// so even someone who reads the database cannot use the links.
+
 @Service
 public class PasswordResetService {
 
@@ -46,40 +44,31 @@ public class PasswordResetService {
         this.props = props;
     }
 
-    // Step 1: the user asks for a reset link.
     @Transactional
     public void requestReset(String rawEmail) {
-        // clean up tokens that already expired
         tokens.deleteByExpiresAtBefore(LocalDateTime.now());
 
-        // if the email has no account we just stop, so the screen looks the same either way
         Optional<User> found = users.findByEmail(EmailValidator.normalize(rawEmail));
         if (found.isEmpty()) return;
         User user = found.get();
 
-        // cancel the older unused links, only the newest one should work
         tokens.findByUserAndUsedFalse(user).forEach(t -> t.setUsed(true));
 
-        // make a random code and save its scrambled copy with an expiry time
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         String code = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         tokens.save(new PasswordResetToken(sha256(code), user,
                 LocalDateTime.now().plusMinutes(props.getResetTokenMinutes())));
 
-        // email the link that contains the real code
         emailService.sendPasswordReset(user, props.getBaseUrl() + "/reset/" + code);
     }
 
-    // used by ResetPasswordView to decide whether to show the form
     public boolean isTokenValid(String code) { return findValid(code).isPresent(); }
 
-    // short version, when the view already checked the confirmation
     public void resetPassword(String code, String newPassword) {
         resetPassword(code, newPassword, newPassword);
     }
 
-    // Step 2: the user opens the link and types a new password.
     @Transactional
     public void resetPassword(String code, String newPassword, String confirm) {
         PasswordResetToken token = findValid(code)
@@ -94,13 +83,11 @@ public class PasswordResetService {
         tokens.save(token);
     }
 
-    // finds the token for this code, but only if it is not used and not expired
     private Optional<PasswordResetToken> findValid(String code) {
         if (code == null || code.isBlank()) return Optional.empty();
         return tokens.findByToken(sha256(code)).filter(PasswordResetToken::isValid);
     }
 
-    // turns text into a fixed hash
     private static String sha256(String s) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));

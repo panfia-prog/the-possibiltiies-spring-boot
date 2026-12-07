@@ -1,16 +1,21 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.config;
 
+
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database.CategoryRepository;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database.PaperRepository;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Category;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperStatus;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.FileStorageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -24,9 +29,12 @@ public class DataInitializer implements CommandLineRunner {
     private final CategoryRepository categories;
     private final PaperRepository papers;
 
-    public DataInitializer(CategoryRepository categories, PaperRepository papers) {
+    private final FileStorageService fileStorageService;
+
+    public DataInitializer(CategoryRepository categories, PaperRepository papers, FileStorageService fileStorageService) {
         this.categories = categories;
         this.papers = papers;
+        this.fileStorageService = fileStorageService;
     }
 
     @Override
@@ -52,29 +60,32 @@ public class DataInitializer implements CommandLineRunner {
         List<Category> cats = categories.findAll();
         if (cats.isEmpty()) return;
 
-        // {call number, title, authors, abstract, year}
-        // {call number, title, authors, abstract, year}
+// {call number, title, authors, abstract, year, pdfFileName}
         String[][] samples = {
                 {"STEM-2025-001",
                         "Analyzing the Theoretical and Measured Resistance of a Potentiometer in a Series Circuit",
                         "Kristinne De Vijfde Pelayo, Cielou Raya, Sofia Tomas and Angel Torralba",
                         "This study aimed to determine the accuracy of the theoretical resistance by comparing the percent difference between it and the actual resistance.",
-                        "2025"},
+                        "2025",
+                        "TheoryActualPotentiometer.pdf"},
                 {"STEM-2024-002",
                         "Correlation of Global Temperatures and Typhoons in the Philippines",
                         "Mackxene Costa, Lorenzo Cruz, Sofia Tomas, Angel Torralba",
                         "This study aimed to find the correlation between the frequency and average peak intensity of typhoons with the global temperature anomaly.",
-                        "2024"},
+                        "2024",
+                        "CorrelationStudy.pdf"},
                 {"STEM-2023-003",
                         "Sustained Operating Tracked Environment Resistant Incident Automaton (SOTERIA): A Search-Focused Amphibious Robot for Flood Disasters",
                         "Sofia Tomas, Lorenzo Cruz and Julleanne Torralba",
                         "The prototype smoothly traverses through dirt and a mix of dirt and gravel but struggles with obstacles.",
-                        "2023"},
+                        "2023",
+                        "SOTERIA.pdf"},
                 {"STEM-2026-004",
                         "Analyzing Solutions with a DIY 3D-Printed Spectrometer Utilizing LEDs and a Python-based Analysis Software",
                         "Sofia Tomas and Cielou Raya",
                         "This study aimed to design and construct a low-cost DIY spectrometer with a 3D-printed housing utilizing an ESP32-CAM, DVD diffraction grating, and different colored LEDs.",
-                        "2026"}
+                        "2026",
+                        "ESPectrometer.pdf"}
         };
 
         for (String[] s : samples) {
@@ -91,6 +102,25 @@ public class DataInitializer implements CommandLineRunner {
             p.setSubmittedBy("seed");
             p.setSubmittedAt(LocalDateTime.now());
             p.setReviewedBy("seed");
+            p.setPdfPath("researchpaperstorage/"+s[5]);
+            String pdfFileName = s[5];
+            String resourcePath = "researchpaperstorage/" + pdfFileName;
+            try (InputStream pdfStream = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
+                if (pdfStream != null) {
+                    byte[] bytes = pdfStream.readAllBytes();
+                    String storedPath = fileStorageService.save(
+                            pdfFileName,
+                            "application/pdf",
+                            bytes.length,
+                            new ByteArrayInputStream(bytes)
+                    );
+                    p.setPdfPath(storedPath);
+                } else {
+                    log.warn("Seed PDF not found on classpath: {}", resourcePath);
+                }
+            } catch (IOException ex) {
+                log.warn("Failed to seed PDF for {}: {}", s[0], ex.getMessage());
+            }
 
             Set<Category> set = new HashSet<>();
             set.add(cats.get(0));

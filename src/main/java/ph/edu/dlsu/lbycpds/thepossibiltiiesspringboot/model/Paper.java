@@ -10,7 +10,6 @@ import java.util.Set;
 
 @Entity
 public class Paper {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;                       // system generated, the key used everywhere

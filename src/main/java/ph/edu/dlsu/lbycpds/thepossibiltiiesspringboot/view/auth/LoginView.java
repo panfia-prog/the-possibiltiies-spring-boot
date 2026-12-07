@@ -23,6 +23,7 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.student.BrowseView;
 
 // The login page, used by both students and admins.
 // After a successful login a student goes to the home page and an admin goes to the dashboard.

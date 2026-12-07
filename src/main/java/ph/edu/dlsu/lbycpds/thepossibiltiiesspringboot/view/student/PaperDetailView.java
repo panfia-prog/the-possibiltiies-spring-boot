@@ -73,8 +73,13 @@ public class PaperDetailView extends VerticalLayout implements HasUrlParameter<S
         addToCollection.addClickListener(e -> addToChosenCollection());
 
         // PdfViewerView is the one that records the paper in Recently Read (markRead),
-        // so this button should navigate there once we know its route.
-        openPdf.addClickListener(e -> Notification.show("PDF viewer not connected yet."));
+        openPdf.addClickListener(event -> {
+            if (paper != null && paper.getCallNumber() != null && !paper.getCallNumber().isBlank()) {
+                getUI().ifPresent(ui -> ui.navigate(PdfViewerView.class, paper.getCallNumber()));
+            } else if (paper != null) {
+                getUI().ifPresent(ui -> ui.navigate(PdfViewerView.class, String.valueOf(paper.getId())));
+            }
+        });
 
         HorizontalLayout actions = new HorizontalLayout(openPdf, collections, addToCollection);
         actions.setDefaultVerticalComponentAlignment(Alignment.END);

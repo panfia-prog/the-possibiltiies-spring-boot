@@ -7,7 +7,6 @@ import jakarta.persistence.*;
 
 @Entity
 public class Category {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -15,7 +14,7 @@ public class Category {
     @Column(unique = true, nullable = false)
     private String name;
 
-    protected Category() { }                 // required by JPA
+    public Category() { }                 // required by JPA
 
     public Category(String name) {
         this.name = name;

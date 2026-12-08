@@ -13,6 +13,7 @@ import com.vaadin.flow.router.Route;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Admin;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.AdminType;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Student;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.SessionManager;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperReviewService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.AdminLayout;
@@ -68,13 +69,13 @@ public class SubmissionsView extends VerticalLayout {
     }
 
     private void handleApprove(Paper paper) {
-        Admin reviewer = resolveReviewerAdmin();
+        Optional<Admin> reviewer = sessionAccountManager.getActiveAdmin();
         if (reviewer == null) {
             showError("Sign in as an Admin to approve submissions.");
             return;
         }
         try {
-            paperReviewService.approve(paper.getId(), reviewer);
+            paperReviewService.approve(paper.getId(), reviewer.get());
             Notification.show("Approved \"" + paper.getTitle() + "\".", 3500, Notification.Position.TOP_CENTER)
                     .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshGrid();
@@ -84,13 +85,13 @@ public class SubmissionsView extends VerticalLayout {
     }
 
     private void handleReject(Paper paper) {
-        Admin reviewer = resolveReviewerAdmin();
+        Optional<Admin> reviewer = sessionAccountManager.getActiveAdmin();
         if (reviewer == null) {
             showError("Sign in as an Admin to reject submissions.");
             return;
         }
         try {
-            paperReviewService.reject(paper.getId(), reviewer);
+            paperReviewService.reject(paper.getId(), reviewer.get());
             Notification.show("Rejected \"" + paper.getTitle() + "\".", 3500, Notification.Position.TOP_CENTER)
                     .addThemeVariants(NotificationVariant.LUMO_CONTRAST);
             refreshGrid();
@@ -108,10 +109,10 @@ public class SubmissionsView extends VerticalLayout {
     }
 
     private void refreshGrid() {
-        Admin activeAdmin = resolveReviewerAdmin();
-        List<Paper> queue = (activeAdmin != null && activeAdmin.getAdminType() == AdminType.PROFESSOR_ADVISER
-                && activeAdmin.getDepartment() != null)
-                ? paperReviewService.pendingQueueForDepartment(activeAdmin.getDepartment())
+        Optional<Admin> activeAdmin = sessionAccountManager.getActiveAdmin();
+        List<Paper> queue = (activeAdmin != null && activeAdmin.get().getAdminType() == AdminType.PROFESSOR_ADVISER
+                && activeAdmin.get().getDepartment() != null)
+                ? paperReviewService.pendingQueueForDepartment(activeAdmin.get().getDepartment())
                 : paperReviewService.pendingQueue();
 
         pendingGrid.setItems(queue);

@@ -67,7 +67,7 @@ public class DashboardView extends VerticalLayout {
         refreshCounts();
         loadYearRange();
 
-        add(statsRow, new H3("Year Range Lookup (B+ Tree)"), filterRow, yearLookupGrid);
+        add(statsRow, filterRow, yearLookupGrid);
     }
 
     private void configureGrid() {

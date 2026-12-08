@@ -39,7 +39,7 @@ public class PdfViewerView extends VerticalLayout implements HasUrlParameter<Str
         setPadding(true);
         setSpacing(true);
 
-        Button backButton = new Button("Back to Catalog", event ->
+        Button backButton = new Button("Back to Browse", event ->
                 getUI().ifPresent(ui -> ui.navigate("browse")));
 
         HorizontalLayout header = new HorizontalLayout(backButton, titleHeading);

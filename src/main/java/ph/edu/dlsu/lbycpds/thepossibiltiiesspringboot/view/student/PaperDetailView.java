@@ -4,14 +4,11 @@ package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.student;
 // Contains:Title, authors, year, citation, call number, abstract, categories, "Read PDF" and "Add to collection" buttons.
 
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database.PaperRepository;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Category;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperCollection;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperStatus;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Student;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.*;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.SessionManager;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.CollectionService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.ReadingHistoryService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.components.Theme;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
 import com.vaadin.flow.component.UI;
@@ -44,6 +41,7 @@ public class PaperDetailView extends VerticalLayout implements HasUrlParameter<S
     private final PaperService paperService;
     private final CollectionService collectionService;
     private final SessionManager session;
+    private final ReadingHistoryService readingHistoryService;
 
     private final Div details = new Div();                          // box with the paper's info
     private final ComboBox<PaperCollection> collections = new ComboBox<>("Add to collection");
@@ -52,11 +50,12 @@ public class PaperDetailView extends VerticalLayout implements HasUrlParameter<S
     private Paper paper;                                            // the paper being shown
 
     public PaperDetailView(PaperRepository paperRepository, PaperService paperService,
-                           CollectionService collectionService, SessionManager session) {
+                           CollectionService collectionService, SessionManager session, ReadingHistoryService readingHistoryService) {
         this.paperRepository = paperRepository;
         this.paperService = paperService;
         this.collectionService = collectionService;
         this.session = session;
+        this.readingHistoryService = readingHistoryService;
 
         details.setWidthFull();
         details.getStyle()
@@ -74,11 +73,13 @@ public class PaperDetailView extends VerticalLayout implements HasUrlParameter<S
 
         // PdfViewerView is the one that records the paper in Recently Read (markRead),
         openPdf.addClickListener(event -> {
+            Optional<Student> student = session.getActiveStudent();
             if (paper != null && paper.getCallNumber() != null && !paper.getCallNumber().isBlank()) {
                 getUI().ifPresent(ui -> ui.navigate(PdfViewerView.class, paper.getCallNumber()));
             } else if (paper != null) {
                 getUI().ifPresent(ui -> ui.navigate(PdfViewerView.class, String.valueOf(paper.getId())));
             }
+            readingHistoryService.markRead(student.get(),paper);
         });
 
         HorizontalLayout actions = new HorizontalLayout(openPdf, collections, addToCollection);

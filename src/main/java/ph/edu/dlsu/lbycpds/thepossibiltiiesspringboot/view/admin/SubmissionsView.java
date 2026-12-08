@@ -20,7 +20,7 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
 // Handling: Calls PaperReviewService. A Professor/Adviser only sees papers from their own department.
 // Contains: Grid of PENDING papers in FIFO order, with review dialog: edit fields, view PDF, approve or reject.
 
-@Route(value = "submissions", layout = AdminLayout.class)
+@Route(value = "admin/submissions", layout = AdminLayout.class)
 public class SubmissionsView extends VerticalLayout {
 
     private final PaperReviewService paperReviewService;

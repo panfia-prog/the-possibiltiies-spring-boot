@@ -21,12 +21,12 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperStatus;
 public interface PaperRepository extends JpaRepository<Paper, Integer> {
     List<Paper> findByStatus(PaperStatus status);
     List<Paper> findByStatusAndCatalogVisibleTrue(PaperStatus status);
-    List<Paper> findByStatusAndCatalogVisibleTrueOrderBySubmittedAtAsc(PaperStatus status);
+    List<Paper> findByStatusAndCatalogVisibleTrueOrderBySubmittedAtAsc(PaperStatus status); //FIFO queue
     List<Paper> findByStatusOrderBySubmittedAtAsc(PaperStatus status);
     List<Paper> findByStatusAndDepartment(PaperStatus status, Department department);
     boolean existsByCallNumber(String callNumber);
     List<Paper> findBySubmittedBy(String submittedBy);
-    List<Paper> findByStatusInAndCatalogVisibleTrue(Collection<PaperStatus> statuses);
-    List<Paper> findByAuthorsContainingIgnoreCase(String author);
+    List<Paper> findByStatusInAndCatalogVisibleTrue(Collection<PaperStatus> statuses); //for public catalog
+    List<Paper> findByAuthorsContainingIgnoreCase(String author); //author filter
     Optional<Paper> findByCallNumber(String callNumber);
 }

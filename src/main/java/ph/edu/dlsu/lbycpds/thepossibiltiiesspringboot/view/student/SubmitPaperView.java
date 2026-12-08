@@ -24,10 +24,7 @@ import java.io.IOException;
 import com.vaadin.flow.router.Route;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto.PaperSubmissionForm;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Category;
@@ -122,7 +119,7 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
         yearField.setRequiredIndicatorVisible(true);
 
         authorsField.setRequiredIndicatorVisible(true);
-        authorsField.setPlaceholder("e.g., Dela Cruz, J.; Santos, M.");
+        authorsField.setPlaceholder("e.g., Tomas, Salo, Gonzalez");
 
         citationField.setPlaceholder("APA or standard citation");
 
@@ -158,7 +155,7 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
     }
 
     private void handleSubmit() {
-        Student student = resolveActiveStudent();
+        Optional<Student> student = sessionAccountManager.getActiveStudent();
         if (student == null) {
             showError("Please sign in as a student to submit a paper.");
             return;
@@ -216,7 +213,7 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
             } while (paperService.existsByCallNumber(candidateCallNumber));
             paper.setCallNumber(candidateCallNumber);
 
-            paperReviewService.submit(paper, student.getEmail());
+            paperReviewService.submit(paper, student.get().getEmail());
 
             statusBanner.setText("Submitted \"" + paper.getTitle() + "\" — Pending review.");
             statusBanner.setVisible(true);
@@ -231,21 +228,13 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
         }
     }
 
-    private Student resolveActiveStudent() {
-        Object active = sessionAccountManager != null ? sessionAccountManager.getActive() : null;
-        if (active instanceof Student student) {
-            return student;
-        }
-        return null;
-    }
-
     private void refreshSubmissions() {
-        Student student = resolveActiveStudent();
+        Optional<Student> student = sessionAccountManager.getActiveStudent();
         if (student == null) {
             submissionsGrid.setItems(Collections.emptyList());
             return;
         }
-        List<Paper> mine = paperService.findBySubmittedBy(student.getEmail());
+        List<Paper> mine = paperService.findBySubmittedBy(student.get().getEmail());
         submissionsGrid.setItems(mine);
     }
 

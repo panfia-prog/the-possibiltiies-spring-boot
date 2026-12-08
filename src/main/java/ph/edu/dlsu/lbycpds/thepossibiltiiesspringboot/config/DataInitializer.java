@@ -1,17 +1,17 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.config;
 
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database.CategoryRepository;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database.PaperRepository;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Category;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperStatus;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database.UserRepository;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.*;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.FileStorageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -28,19 +28,27 @@ public class DataInitializer implements CommandLineRunner {
 
     private final CategoryRepository categories;
     private final PaperRepository papers;
+    private final UserRepository users;
+    private final PasswordEncoder encoder;
+    private final PaperService paperService;
 
     private final FileStorageService fileStorageService;
 
-    public DataInitializer(CategoryRepository categories, PaperRepository papers, FileStorageService fileStorageService) {
+    public DataInitializer(CategoryRepository categories, PaperRepository papers, UserRepository users, PasswordEncoder encoder, FileStorageService fileStorageService, PaperService paperService) {
         this.categories = categories;
         this.papers = papers;
+        this.users = users;
+        this.encoder = encoder;
         this.fileStorageService = fileStorageService;
+        this.paperService = paperService;
     }
 
     @Override
     public void run(String... args) {
         seedCategories();
         seedSamplePapers();
+        seedSampleAccounts();
+        paperService.buildYearTree();
     }
 
     private void seedCategories() {
@@ -129,5 +137,10 @@ public class DataInitializer implements CommandLineRunner {
             papers.save(p);
         }
         log.info("Seeded {} sample papers", papers.count());
+    }
+
+    private void seedSampleAccounts(){
+        Student student = new Student("firstName","lastName","student@dlsu.edu.ph",encoder.encode("DLSU2026"),"12537195",Department.STEM);
+        users.save(student);
     }
 }

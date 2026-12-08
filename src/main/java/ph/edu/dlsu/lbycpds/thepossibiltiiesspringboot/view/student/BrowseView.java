@@ -17,8 +17,9 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
+
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto.SearchResult;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Category;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
@@ -31,8 +32,6 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.components.PaperCard;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.components.SearchBar;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.components.Theme;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
-
-import java.util.List;
 
 /**
  * BrowseView: the search page (localhost:8080/browse).
@@ -61,35 +60,81 @@ import java.util.List;
 @Route(value = "browse", layout = MainLayout.class)
 @PageTitle("Browse | The Possibilities")
 public class BrowseView extends VerticalLayout implements BeforeEnterObserver {
-    private enum SortOption {
-        RELEVANCE("Relevance (Best Match)"),
-        NEWEST_YEAR("Year: Newest First"),
-        OLDEST_YEAR("Year: Oldest First"),
-        TITLE_ASC("Title: A - Z"),
-        TITLE_DESC("Title: Z - A"),
-        AUTHOR_ASC("Author: A - Z");
-
-        private final String label;
-
-        SortOption(String label) {
-            this.label = label;
-        }
-
-        @Override
-        public String toString() {
-            return label;
-        }
-    }
     private final PaperSearchService searchService;                 // does the real searching
+    private final PaperSortService sortService;
+    private final PaperService paperService;
     private final SearchBar searchBar = new SearchBar(this::search); // runs search() when used
     private final Span resultCount = new Span();                    // "3 paper(s) found"
     private final VerticalLayout results = new VerticalLayout();    // the list of PaperCards
 
-    public BrowseView(PaperSearchService searchService) {
+    IntegerField yearFrom = new IntegerField("From Year");
+    IntegerField yearTo = new IntegerField("To Year");
+    ComboBox<Department> departmentBox = new ComboBox<>("Department");
+    ComboBox<Category> categoryBox = new ComboBox<>("Category");
+    ComboBox<String> directionBox = new ComboBox<>("");
+    Button filterBtn = new Button("Filter");
+
+
+    public BrowseView(PaperSearchService searchService, CategoryService categoryService, PaperSortService sortService, PaperService paperService) {
         this.searchService = searchService;
+        this.sortService = sortService;
+        this.paperService = paperService;
         results.setPadding(false);
-        add(Theme.title("Browse Papers"), searchBar, resultCount, results);
+        add(Theme.title("Browse Papers"), searchBar);
+        add(Theme.title("Filters"));
+        HorizontalLayout filterBar = new HorizontalLayout(
+                yearFrom, yearTo, departmentBox, categoryBox, directionBox, filterBtn
+        );
+        add(filterBar, resultCount, results);
+        departmentBox.setItems(Department.values());
+        categoryBox.setItems(categoryService.list());
+        categoryBox.setItemLabelGenerator(Category::getName);
+        directionBox.setItems("Ascending","Descending");
+        directionBox.setValue("Ascending");
         showPrompt();
+
+        filterBtn.addClickListener(e -> applyFilters());
+//        departmentBox.addValueChangeListener(e -> applyFilters());
+    }
+
+    private void applyFilters() {
+        boolean directionValue = !"Descending".equals(directionBox.getValue());
+
+        List<Paper> filteredPapers;
+        Integer fromYear = yearFrom.getValue();
+        Integer toYear = yearTo.getValue();
+
+        if (fromYear != null || toYear != null) {
+            int effectiveFrom = fromYear != null ? fromYear : 1990;
+            int effectiveTo = toYear != null ? toYear : LocalDate.now().getYear();
+            if (effectiveFrom > effectiveTo) {
+                int temp = effectiveFrom;
+                effectiveFrom = effectiveTo;
+                effectiveTo = temp;
+            }
+            filteredPapers = new ArrayList<>(paperService.findByYearRange(effectiveFrom, effectiveTo));
+        } else {
+            filteredPapers = new ArrayList<>(paperService.findPublicCatalog());
+        }
+
+        Department selectedDepartment = departmentBox.getValue();
+        if (selectedDepartment != null) {
+            Set<Integer> allowedIds = paperService.findByDepartment(selectedDepartment).stream()
+                    .map(Paper::getId)
+                    .collect(Collectors.toSet());
+            filteredPapers.removeIf(paper -> !allowedIds.contains(paper.getId()));
+        }
+
+        Category selectedCategory = categoryBox.getValue();
+        if (selectedCategory != null) {
+            Set<Integer> allowedIds = paperService.findByCategory(selectedCategory).stream()
+                    .map(Paper::getId)
+                    .collect(Collectors.toSet());
+            filteredPapers.removeIf(paper -> !allowedIds.contains(paper.getId()));
+        }
+
+        List<Paper> sortedPapers = sortService.sort(filteredPapers, "year", directionValue);
+        showResults(sortedPapers);
     }
 
     /**
@@ -115,6 +160,7 @@ public class BrowseView extends VerticalLayout implements BeforeEnterObserver {
         showResults(papers);
     }
 
+
     // Message shown before the user has searched
     private void showPrompt() {
         resultCount.setText("");
@@ -133,4 +179,3 @@ public class BrowseView extends VerticalLayout implements BeforeEnterObserver {
         }
     }
 }
-

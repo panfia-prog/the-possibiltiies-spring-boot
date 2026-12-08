@@ -44,7 +44,6 @@ public class LoginRecordsView extends VerticalLayout implements BeforeEnterObser
         grid.addColumn(LoginRecord::getEmail).setHeader("Email");
         grid.addColumn(r -> r.isSuccess() ? "Success" : "Failed").setHeader("Result");
         grid.addColumn(r -> r.getFailureReason() == null ? "" : r.getFailureReason()).setHeader("Reason");
-        grid.addColumn(r -> r.getIpAddress() == null ? "" : r.getIpAddress()).setHeader("IP address");
 
         Button refresh = new Button("Refresh", e -> reload());
         failedOnly.addValueChangeListener(e -> reload());

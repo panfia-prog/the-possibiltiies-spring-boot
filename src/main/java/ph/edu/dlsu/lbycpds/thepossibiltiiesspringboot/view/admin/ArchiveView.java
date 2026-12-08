@@ -18,11 +18,12 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperStatus;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.SessionManager;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperReviewService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.AdminLayout;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
 // Handling: Calls PaperReviewService.archive and unarchive. Librarian only.
 // Contains: Grid of approved and archived papers with archive, unarchive and catalog visibility toggle.
 
-@Route(value = "archive", layout = MainLayout.class)
+@Route(value = "admin/archive", layout = AdminLayout.class)
 public class ArchiveView extends VerticalLayout {
 
     private final PaperReviewService paperReviewService;

@@ -13,13 +13,14 @@ import java.time.LocalDate;
 import java.util.List;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.AdminLayout;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperStatus;
 
 // Handling: Reads from the services only. No business logic.
 // Contains: Counts of pending, approved and archived papers, newest registrations, recent submissions.
 
-@Route(value = "admin/dashboard", layout = MainLayout.class)
+@Route(value = "admin/dashboard", layout = AdminLayout.class)
 public class DashboardView extends VerticalLayout {
 
     private final PaperService paperService;

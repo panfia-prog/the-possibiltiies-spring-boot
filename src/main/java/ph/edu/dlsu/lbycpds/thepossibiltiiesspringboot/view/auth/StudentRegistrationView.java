@@ -21,10 +21,10 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouterLink;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
-
 
 @Route("register")
 @PageTitle("Student sign up | The Possibilities")
@@ -38,8 +38,8 @@ public class StudentRegistrationView extends VerticalLayout {
         EmailField email = new EmailField("Email (@dlsud.edu.ph)");
         TextField idNumber = new TextField("ID number");
         ComboBox<Department> department = new ComboBox<>("SHS department");
-        department.setItems(Department.values());
-        department.setItemLabelGenerator(Department::getLabel);   // shows the nice name in the dropdown
+        department.setItems(Arrays.stream(Department.values()).filter(d -> d != Department.LIBRARIAN).toList());
+        department.setItemLabelGenerator(Department::getLabel);
         PasswordField password = new PasswordField("Password (min 8 characters)");
         PasswordField confirm = new PasswordField("Confirm password");
 
@@ -86,7 +86,7 @@ public class StudentRegistrationView extends VerticalLayout {
                 Notification.show("Account created. You can log in now.");
                 UI.getCurrent().navigate(LoginView.class);
             } catch (ValidationException ex) {
-                showError(ex, errors);   // error appears under the matching field
+                showError(ex, errors);
             }
         });
         submit.addThemeVariants(ButtonVariant.LUMO_PRIMARY);

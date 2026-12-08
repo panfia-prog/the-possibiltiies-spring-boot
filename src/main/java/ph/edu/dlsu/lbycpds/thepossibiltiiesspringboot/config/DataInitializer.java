@@ -85,7 +85,7 @@ public class DataInitializer implements CommandLineRunner {
                         "Sofia Tomas and Cielou Raya",
                         "This study aimed to design and construct a low-cost DIY spectrometer with a 3D-printed housing utilizing an ESP32-CAM, DVD diffraction grating, and different colored LEDs.",
                         "2026",
-                        "ESPectrometer.pdf"}
+                        "ESPecotrometer.pdf"}
         };
 
         for (String[] s : samples) {

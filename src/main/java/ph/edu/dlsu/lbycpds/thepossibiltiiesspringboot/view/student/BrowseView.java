@@ -71,8 +71,9 @@ public class BrowseView extends VerticalLayout implements BeforeEnterObserver {
     IntegerField yearTo = new IntegerField("To Year");
     ComboBox<Department> departmentBox = new ComboBox<>("Department");
     ComboBox<Category> categoryBox = new ComboBox<>("Category");
-    ComboBox<String> directionBox = new ComboBox<>("");
+    ComboBox<String> directionBox = new ComboBox<>(" ");
     Button filterBtn = new Button("Filter");
+    Button showAllBtn = new Button("Show All Papers");
 
 
     public BrowseView(PaperSearchService searchService, CategoryService categoryService, PaperSortService sortService, PaperService paperService) {
@@ -83,7 +84,7 @@ public class BrowseView extends VerticalLayout implements BeforeEnterObserver {
         add(Theme.title("Browse Papers"), searchBar);
         add(Theme.title("Filters"));
         HorizontalLayout filterBar = new HorizontalLayout(
-                yearFrom, yearTo, departmentBox, categoryBox, directionBox, filterBtn
+                yearFrom, yearTo, departmentBox, categoryBox, directionBox, filterBtn, showAllBtn
         );
         add(filterBar, resultCount, results);
         departmentBox.setItems(Department.values());
@@ -94,7 +95,12 @@ public class BrowseView extends VerticalLayout implements BeforeEnterObserver {
         showPrompt();
 
         filterBtn.addClickListener(e -> applyFilters());
+        showAllBtn.addClickListener(e -> showAll());
 //        departmentBox.addValueChangeListener(e -> applyFilters());
+    }
+
+    private void showAll() {
+        showResults(paperService.findPublicCatalog());
     }
 
     private void applyFilters() {

@@ -51,11 +51,6 @@ public class FileStorageService {
         }
 
         Path target = resolveCallNumberPath(callNumber);
-        if (Files.exists(target)) {
-            System.out.println(callNumber + "already exists. Will not create a new path");
-            return target.toString();
-        }
-
         try (InputStream in = content) {
             long copied = Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
             if (copied > maxBytes) {

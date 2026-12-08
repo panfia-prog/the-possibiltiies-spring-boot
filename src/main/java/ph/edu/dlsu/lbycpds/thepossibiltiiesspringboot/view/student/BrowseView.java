@@ -33,30 +33,6 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.components.SearchBar;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.components.Theme;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
 
-/**
- * BrowseView: the search page (localhost:8080/browse).
- * The user types keywords and sees matching papers, best match first.
- * (Filtering and sorting are Member 2's part and are not here yet.)
- *
- * How a search works (this page only shows the results, it does not rank anything):
- *   1. The user types keywords in the SearchBar, which runs search() below.
- *   2. search() calls PaperSearchService.search(keywords).
- *   3. PaperSearchService asks Bm25Scorer to rank the papers.
- *   4. Bm25Scorer uses InvertedIndex: tokenize() cleans the keywords (lowercase,
- *      removes stop words like "the" and "of"), then postings(word) gives the
- *      papers that contain each word. BM25 turns that into a score, and a
- *      PriorityQueue keeps only the top 50.
- *   5. PaperSearchService returns the papers best match first, and we show a
- *      PaperCard for each one.
- *
- * Good to know:
- *   - The index is built once when the app starts (PaperSearchService.rebuildIndex),
- *     so if there are no public papers at startup, every search says "No papers found."
- *   - A paper approved later only becomes searchable if the approval code calls
- *     searchService.refreshPaper(paper).
- *   - Searching only stop words (for example "the of") finds nothing,
- *     because those words are removed before matching.
- */
 @Route(value = "browse", layout = MainLayout.class)
 @PageTitle("Browse | The Possibilities")
 public class BrowseView extends VerticalLayout implements BeforeEnterObserver {

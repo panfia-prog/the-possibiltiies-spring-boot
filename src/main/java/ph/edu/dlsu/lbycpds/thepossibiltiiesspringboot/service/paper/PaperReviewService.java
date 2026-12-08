@@ -3,7 +3,11 @@ package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper;
 // Approve, reject and edit check that the admin is a Professor/Adviser in the paper's department. Archive and catalog visibility check for Librarian. Submissions wait in a FIFO queue.
 // Contains: submit, approve, reject, edit, archive, unarchive
 import java.time.LocalDateTime;
+import java.util.ArrayDeque;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Queue;
+
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,13 +50,17 @@ public class PaperReviewService {
     }
 
     @Transactional(readOnly = true)
-    public List<Paper> pendingQueue() {
-        return paperRepository.findByStatusOrderBySubmittedAtAsc(PaperStatus.PENDING);
+    public Queue<Paper> pendingQueue() {
+        return new ArrayDeque<>(paperRepository.findByStatusOrderBySubmittedAtAsc(PaperStatus.PENDING));
     }
 
     @Transactional(readOnly = true)
-    public List<Paper> pendingQueueForDepartment(Department department) {
-        return paperRepository.findByStatusAndDepartment(PaperStatus.PENDING, department);
+    public Queue<Paper> pendingQueueForDepartment(Department department) {
+        List<Paper> deptPending = paperRepository.findByStatusAndDepartment(PaperStatus.PENDING, department)
+                .stream()
+                .sorted(Comparator.comparing(Paper::getSubmittedAt, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+        return new ArrayDeque<>(deptPending);
     }
 
     @Transactional

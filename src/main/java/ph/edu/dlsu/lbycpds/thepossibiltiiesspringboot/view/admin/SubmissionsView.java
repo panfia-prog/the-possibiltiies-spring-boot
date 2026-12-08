@@ -13,11 +13,9 @@ import com.vaadin.flow.router.Route;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Admin;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.AdminType;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Student;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.SessionManager;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperReviewService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.AdminLayout;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
 // Handling: Calls PaperReviewService. A Professor/Adviser only sees papers from their own department.
 // Contains: Grid of PENDING papers in FIFO order, with review dialog: edit fields, view PDF, approve or reject.
 
@@ -70,7 +68,7 @@ public class SubmissionsView extends VerticalLayout {
 
     private void handleApprove(Paper paper) {
         Optional<Admin> reviewer = sessionAccountManager.getActiveAdmin();
-        if (reviewer == null) {
+        if (reviewer == null || reviewer.isEmpty()) {
             showError("Sign in as an Admin to approve submissions.");
             return;
         }
@@ -86,7 +84,7 @@ public class SubmissionsView extends VerticalLayout {
 
     private void handleReject(Paper paper) {
         Optional<Admin> reviewer = sessionAccountManager.getActiveAdmin();
-        if (reviewer == null) {
+        if (reviewer == null || reviewer.isEmpty()) {
             showError("Sign in as an Admin to reject submissions.");
             return;
         }
@@ -100,23 +98,17 @@ public class SubmissionsView extends VerticalLayout {
         }
     }
 
-    private Admin resolveReviewerAdmin() {
-        Object active = sessionAccountManager != null ? sessionAccountManager.getActive() : null;
-        if (active instanceof Admin admin) {
-            return admin;
-        }
-        return null;
-    }
-
     private void refreshGrid() {
         Optional<Admin> activeAdmin = sessionAccountManager.getActiveAdmin();
-        List<Paper> queue = (activeAdmin != null && activeAdmin.get().getAdminType() == AdminType.PROFESSOR_ADVISER
+        Queue<Paper> queue = (activeAdmin != null && activeAdmin.isPresent()
+                && activeAdmin.get().getAdminType() == AdminType.PROFESSOR_ADVISER
                 && activeAdmin.get().getDepartment() != null)
                 ? paperReviewService.pendingQueueForDepartment(activeAdmin.get().getDepartment())
                 : paperReviewService.pendingQueue();
 
-        pendingGrid.setItems(queue);
-        emptyMessage.setVisible(queue.isEmpty());
+        List<Paper> items = new ArrayList<>(queue);
+        pendingGrid.setItems(items);
+        emptyMessage.setVisible(items.isEmpty());
     }
 
     private void showError(String message) {

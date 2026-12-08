@@ -18,10 +18,10 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
+import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.streams.UploadHandler;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import com.vaadin.flow.router.Route;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -65,7 +65,6 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
     private long uploadedFileSize;
     private final Paragraph statusBanner = new Paragraph();
     private final Grid<Paper> submissionsGrid = new Grid<>(Paper.class, false);
-
 
     public SubmitPaperView(
             PaperReviewService paperReviewService,
@@ -156,7 +155,7 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
 
     private void handleSubmit() {
         Optional<Student> student = sessionAccountManager.getActiveStudent();
-        if (student == null) {
+        if (student == null || student.isEmpty()) {
             showError("Please sign in as a student to submit a paper.");
             return;
         }
@@ -168,7 +167,6 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
         }
 
         PaperSubmissionForm form = new PaperSubmissionForm();
-
         form.setTitle(titleField.getValue());
         form.setYear(yearField.getValue() != null ? yearField.getValue() : 0);
         form.setAuthors(authorsField.getValue());
@@ -184,27 +182,15 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
         form.setFileSize(uploadedFileSize);
         form.setPdfInputStream(new ByteArrayInputStream(uploadedPdfBytes));
 
-        Paper paper = new Paper();
-        paper.setTitle(form.getTitle().trim());
-        paper.setYear(form.getYear());
-        paper.setAuthors(form.getAuthors().trim());
-        paper.setCitation(form.getCitation() != null ? form.getCitation().trim() : "");
-        paper.setAbstractText(form.getAbstractText() != null ? form.getAbstractText().trim() : "");
-        paper.setDepartment(form.getDepartment());
-        paper.setStatus(PaperStatus.PENDING);
-        paper.setCatalogVisible(false);
-        paper.setSubmittedAt(LocalDateTime.now());
-        paper.setCategories(new HashSet<>(categoriesField.getSelectedItems()));
-
-        int nextSequence = paperService.findAll().size() + 1;
-        String candidateCallNumber;
-        do {
-            candidateCallNumber = CallNumberGenerator.generate(form.getDepartment(), form.getYear(), nextSequence++);
-        } while (paperService.existsByCallNumber(candidateCallNumber));
-        paper.setCallNumber(candidateCallNumber);
-
         try {
             form.validate();
+
+            int nextSequence = paperService.findAll().size() + 1;
+            String candidateCallNumber;
+            do {
+                candidateCallNumber = CallNumberGenerator.generate(form.getDepartment(), form.getYear(), nextSequence++);
+            } while (paperService.existsByCallNumber(candidateCallNumber));
+
             String savedPdfPath = fileStorageService.save(
                     candidateCallNumber,
                     form.getFileName(),
@@ -213,6 +199,18 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
                     form.getPdfInputStream()
             );
 
+            Paper paper = new Paper();
+            paper.setTitle(form.getTitle().trim());
+            paper.setYear(form.getYear());
+            paper.setAuthors(form.getAuthors().trim());
+            paper.setCitation(form.getCitation() != null ? form.getCitation().trim() : "");
+            paper.setAbstractText(form.getAbstractText() != null ? form.getAbstractText().trim() : "");
+            paper.setDepartment(form.getDepartment());
+            paper.setStatus(PaperStatus.PENDING);
+            paper.setCatalogVisible(false);
+            paper.setSubmittedAt(LocalDateTime.now());
+            paper.setCategories(new HashSet<>(categoriesField.getSelectedItems()));
+            paper.setCallNumber(candidateCallNumber);
             paper.setPdfPath(savedPdfPath);
 
             paperReviewService.submit(paper, student.get().getEmail());
@@ -232,7 +230,7 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
 
     private void refreshSubmissions() {
         Optional<Student> student = sessionAccountManager.getActiveStudent();
-        if (student == null) {
+        if (student == null || student.isEmpty()) {
             submissionsGrid.setItems(Collections.emptyList());
             return;
         }

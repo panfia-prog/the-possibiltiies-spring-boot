@@ -1,14 +1,12 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account;
 
-// Check the email is unique, the password matches its confirmation, and the domain is right. Hash the password, then save.
-// Contains: registerStudent(form), registerAdmin(form)
-
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.config.AppProperties;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database.UserRepository;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto.AdminRegistrationForm;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto.StudentRegistrationForm;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.exception.ValidationException;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Admin;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.AdminType;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Student;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.User;
@@ -36,10 +34,16 @@ public class RegistrationService {
         this.props = props;
     }
 
+    // check the fields, hash the password, save the student
     @Transactional
     public Student registerStudent(StudentRegistrationForm f) {
         String email = validateCommon(f.getFirstName(), f.getLastName(), f.getEmail(), f.getDepartment(),
                 f.getIdNumber(), f.getPassword(), f.getConfirmPassword());
+
+        // the Librarian department is only for librarians
+        if (f.getDepartment() == Department.LIBRARIAN) {
+            throw new ValidationException("department", "Students cannot choose the Librarian department.");
+        }
 
         Student s = new Student(f.getFirstName().trim(), f.getLastName().trim(), email,
                 encoder.encode(f.getPassword()), f.getIdNumber().trim(), f.getDepartment());
@@ -52,6 +56,9 @@ public class RegistrationService {
                 f.getIdNumber(), f.getPassword(), f.getConfirmPassword());
 
         if (f.getAdminType() == null) throw new ValidationException("adminType", "Please choose Librarian or Professor/Adviser.");
+        if (f.getAdminType() == AdminType.PROFESSOR_ADVISER && f.getDepartment() == Department.LIBRARIAN) {
+            throw new ValidationException("department", "Please choose an SHS strand. The Librarian department is for librarians.");
+        }
         if (!codeMatches(f.getRegistrationCode())) throw new ValidationException("registrationCode", "Invalid admin registration code.");
 
         Admin a = new Admin(f.getFirstName().trim(), f.getLastName().trim(), email,

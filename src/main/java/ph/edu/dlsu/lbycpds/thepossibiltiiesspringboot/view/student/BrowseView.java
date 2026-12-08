@@ -3,36 +3,22 @@ package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.student;
 // Handling: Calls PaperSearchService for keywords and PaperSortService for ordering. Use pagination or lazy loading if there are many papers.
 // Contains: Search bar, sort dropdown, category and year filters, a grid of PaperCard.
 
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.FlexLayout;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import java.time.LocalDate;
+
 import java.util.List;
-import java.util.Objects;
+
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto.SearchResult;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Category;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.CategoryService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperSearchService;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperSortService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.components.PaperCard;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.components.SearchBar;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.components.Theme;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
-
-import java.util.List;
 
 /**
  * BrowseView: the search page (localhost:8080/browse).

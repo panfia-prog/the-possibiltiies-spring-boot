@@ -43,6 +43,10 @@ public class AdminRegistrationView extends VerticalLayout {
         ComboBox<AdminType> type = new ComboBox<>("Admin type");
         type.setItems(AdminType.values());
         type.setItemLabelGenerator(AdminType::getLabel);
+
+        type.addValueChangeListener(e -> {
+            if (e.getValue() == AdminType.LIBRARIAN) department.setValue(Department.LIBRARIAN);
+        });
         PasswordField code = new PasswordField("Admin registration code");
         PasswordField password = new PasswordField("Password (min 8 characters)");
         PasswordField confirm = new PasswordField("Confirm password");

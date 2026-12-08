@@ -9,19 +9,18 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.Route;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Admin;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.AdminType;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.SessionManager;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperReviewService;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.AdminLayout;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
 // Handling: Calls PaperReviewService. A Professor/Adviser only sees papers from their own department.
 // Contains: Grid of PENDING papers in FIFO order, with review dialog: edit fields, view PDF, approve or reject.
 
-@Route(value = "submissions", layout = MainLayout.class)
+@Route(value = "submissions", layout = AdminLayout.class)
 public class SubmissionsView extends VerticalLayout {
 
     private final PaperReviewService paperReviewService;

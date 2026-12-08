@@ -147,6 +147,8 @@ public class PaperService {
     private boolean isPublicCatalogPaper(Paper paper) {
         return paper != null
                 && paper.isCatalogVisible()
+//                && (paper.getStatus() == PaperStatus.APPROVED);
+                //if want to show archived and approved
                 && (paper.getStatus() == PaperStatus.APPROVED || paper.getStatus() == PaperStatus.ARCHIVED);
     }
 

@@ -70,25 +70,25 @@ public class DataInitializer implements CommandLineRunner {
 
 // {call number, title, authors, abstract, year, pdfFileName}
         String[][] samples = {
-                {"STEM-2025-001",
+                {"SHS-STEM-2025-001",
                         "Analyzing the Theoretical and Measured Resistance of a Potentiometer in a Series Circuit",
                         "Kristinne De Vijfde Pelayo, Cielou Raya, Sofia Tomas and Angel Torralba",
                         "This study aimed to determine the accuracy of the theoretical resistance by comparing the percent difference between it and the actual resistance.",
                         "2025",
                         "TheoryActualPotentiometer.pdf"},
-                {"STEM-2024-002",
+                {"SHS-STEM-2024-002",
                         "Correlation of Global Temperatures and Typhoons in the Philippines",
                         "Mackxene Costa, Lorenzo Cruz, Sofia Tomas, Angel Torralba",
                         "This study aimed to find the correlation between the frequency and average peak intensity of typhoons with the global temperature anomaly.",
                         "2024",
                         "CorrelationStudy.pdf"},
-                {"STEM-2023-003",
+                {"SHS-STEM-2023-003",
                         "Sustained Operating Tracked Environment Resistant Incident Automaton (SOTERIA): A Search-Focused Amphibious Robot for Flood Disasters",
                         "Sofia Tomas, Lorenzo Cruz and Julleanne Torralba",
                         "The prototype smoothly traverses through dirt and a mix of dirt and gravel but struggles with obstacles.",
                         "2023",
                         "SOTERIA.pdf"},
-                {"STEM-2026-004",
+                {"SHS-STEM-2026-004",
                         "Analyzing Solutions with a DIY 3D-Printed Spectrometer Utilizing LEDs and a Python-based Analysis Software",
                         "Sofia Tomas and Cielou Raya",
                         "This study aimed to design and construct a low-cost DIY spectrometer with a 3D-printed housing utilizing an ESP32-CAM, DVD diffraction grating, and different colored LEDs.",
@@ -111,12 +111,14 @@ public class DataInitializer implements CommandLineRunner {
             p.setSubmittedAt(LocalDateTime.now());
             p.setReviewedBy("seed");
             p.setPdfPath("researchpaperstorage/"+s[5]);
+            String callNumber = s[0];
             String pdfFileName = s[5];
             String resourcePath = "researchpaperstorage/" + pdfFileName;
             try (InputStream pdfStream = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
                 if (pdfStream != null) {
                     byte[] bytes = pdfStream.readAllBytes();
                     String storedPath = fileStorageService.save(
+                            callNumber,
                             pdfFileName,
                             "application/pdf",
                             bytes.length,

@@ -1,7 +1,5 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper;
 
-// Accept PDF only, rename to a UUID, and cap the file size.
-// Contains: ave(MultipartFile), load(path)
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -9,7 +7,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
-import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +23,24 @@ public class FileStorageService {
         Files.createDirectories(this.uploadRoot);
     }
 
-    public String save(String originalFileName, String mimeType, long fileSize, InputStream content) throws IOException {
+    public boolean existsByCallNumber(String callNumber) {
+        if (callNumber == null || callNumber.isBlank()) {
+            return false;
+        }
+        try {
+            Path target = resolveCallNumberPath(callNumber);
+            return Files.exists(target);
+        } catch (IllegalArgumentException | SecurityException e) {
+            return false;
+        }
+    }
+
+    public String save(
+            String callNumber,
+            String originalFileName,
+            String mimeType,
+            long fileSize,
+            InputStream content) throws IOException {
         boolean isPdfName = originalFileName != null && originalFileName.toLowerCase(Locale.ROOT).endsWith(".pdf");
         boolean isPdfMime = mimeType == null || mimeType.equalsIgnoreCase("application/pdf");
         if (!isPdfName || !isPdfMime) {
@@ -36,10 +50,10 @@ public class FileStorageService {
             throw new IllegalArgumentException("PDF exceeds the maximum allowed size.");
         }
 
-        String storedName = UUID.randomUUID() + ".pdf";
-        Path target = uploadRoot.resolve(storedName).normalize();
-        if (!target.startsWith(uploadRoot)) {
-            throw new SecurityException("Invalid target path.");
+        Path target = resolveCallNumberPath(callNumber);
+        if (Files.exists(target)) {
+            System.out.println(callNumber + "already exists. Will not create a new path");
+            return target.toString();
         }
 
         try (InputStream in = content) {
@@ -62,5 +76,19 @@ public class FileStorageService {
         }
         return Files.newInputStream(path);
     }
-}
 
+    private Path resolveCallNumberPath(String callNumber) {
+        if (callNumber == null || callNumber.isBlank()) {
+            throw new IllegalArgumentException("Call number is required.");
+        }
+        String sanitized = callNumber.trim().replaceAll("[^A-Za-z0-9._-]", "_");
+        if (sanitized.isBlank() || ".".equals(sanitized) || "..".equals(sanitized)) {
+            throw new IllegalArgumentException("Invalid call number.");
+        }
+        Path target = uploadRoot.resolve(sanitized + ".pdf").normalize();
+        if (!target.startsWith(uploadRoot)) {
+            throw new SecurityException("Invalid target path.");
+        }
+        return target;
+    }
+}

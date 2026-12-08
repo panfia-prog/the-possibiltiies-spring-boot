@@ -184,34 +184,36 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
         form.setFileSize(uploadedFileSize);
         form.setPdfInputStream(new ByteArrayInputStream(uploadedPdfBytes));
 
+        Paper paper = new Paper();
+        paper.setTitle(form.getTitle().trim());
+        paper.setYear(form.getYear());
+        paper.setAuthors(form.getAuthors().trim());
+        paper.setCitation(form.getCitation() != null ? form.getCitation().trim() : "");
+        paper.setAbstractText(form.getAbstractText() != null ? form.getAbstractText().trim() : "");
+        paper.setDepartment(form.getDepartment());
+        paper.setStatus(PaperStatus.PENDING);
+        paper.setCatalogVisible(false);
+        paper.setSubmittedAt(LocalDateTime.now());
+        paper.setCategories(new HashSet<>(categoriesField.getSelectedItems()));
+
+        int nextSequence = paperService.findAll().size() + 1;
+        String candidateCallNumber;
+        do {
+            candidateCallNumber = CallNumberGenerator.generate(form.getDepartment(), form.getYear(), nextSequence++);
+        } while (paperService.existsByCallNumber(candidateCallNumber));
+        paper.setCallNumber(candidateCallNumber);
+
         try {
             form.validate();
             String savedPdfPath = fileStorageService.save(
+                    candidateCallNumber,
                     form.getFileName(),
                     form.getMimeType(),
                     form.getFileSize(),
                     form.getPdfInputStream()
             );
 
-            Paper paper = new Paper();
-            paper.setTitle(form.getTitle().trim());
-            paper.setYear(form.getYear());
-            paper.setAuthors(form.getAuthors().trim());
-            paper.setCitation(form.getCitation() != null ? form.getCitation().trim() : "");
-            paper.setAbstractText(form.getAbstractText() != null ? form.getAbstractText().trim() : "");
-            paper.setDepartment(form.getDepartment());
             paper.setPdfPath(savedPdfPath);
-            paper.setStatus(PaperStatus.PENDING);
-            paper.setCatalogVisible(false);
-            paper.setSubmittedAt(LocalDateTime.now());
-            paper.setCategories(new HashSet<>(categoriesField.getSelectedItems()));
-
-            int nextSequence = paperService.findAll().size() + 1;
-            String candidateCallNumber;
-            do {
-                candidateCallNumber = CallNumberGenerator.generate(form.getDepartment(), form.getYear(), nextSequence++);
-            } while (paperService.existsByCallNumber(candidateCallNumber));
-            paper.setCallNumber(candidateCallNumber);
 
             paperReviewService.submit(paper, student.get().getEmail());
 

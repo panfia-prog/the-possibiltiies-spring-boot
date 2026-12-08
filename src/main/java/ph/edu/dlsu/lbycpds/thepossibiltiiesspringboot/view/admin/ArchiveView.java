@@ -11,10 +11,9 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Route;
 import java.util.List;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Admin;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.AdminType;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperStatus;
+import java.util.Optional;
+
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.*;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.SessionManager;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperReviewService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
@@ -46,7 +45,7 @@ public class ArchiveView extends VerticalLayout {
         setSpacing(true);
         setPadding(true);
 
-        add(new H2("Catalog Archive & Visibility"));
+        add(new H2("Archive"));
 
         Button allManageableBtn = new Button("Approved & Archived", event -> {
             showArchivedOnly = false;
@@ -72,34 +71,71 @@ public class ArchiveView extends VerticalLayout {
         catalogGrid.addColumn(Paper::getAuthors).setHeader("Authors").setAutoWidth(true);
         catalogGrid.addColumn(Paper::getDepartment).setHeader("Department").setAutoWidth(true);
         catalogGrid.addColumn(Paper::getYear).setHeader("Year").setWidth("100px");
-        catalogGrid.addColumn(Paper::getStatus).setHeader("Status").setAutoWidth(true);
-        catalogGrid.addColumn(paper -> paper.isCatalogVisible() ? "Visible" : "Hidden")
-                .setHeader("Catalog")
-                .setAutoWidth(true);
+//        catalogGrid.addColumn(Paper::getStatus).setHeader("Status").setAutoWidth(true);
 
-        catalogGrid.addComponentColumn(paper -> {
-            HorizontalLayout actions = new HorizontalLayout();
-            actions.setSpacing(true);
+        Optional<Admin> admin = sessionAccountManager.getActiveAdmin();
+        if (admin.get().isLibrarian()){
+            catalogGrid.addComponentColumn(paper -> {
+                HorizontalLayout actions = new HorizontalLayout();
+                actions.setSpacing(true);
 
-            if (paper.getStatus() == PaperStatus.ARCHIVED) {
-                Button unarchiveBtn = new Button("Unarchive", event -> handleUnarchive(paper));
-                unarchiveBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
-                actions.add(unarchiveBtn);
-            } else if (paper.getStatus() == PaperStatus.APPROVED) {
-                Button archiveBtn = new Button("Archive", event -> handleArchive(paper));
-                archiveBtn.addThemeVariants(ButtonVariant.LUMO_ERROR);
-                actions.add(archiveBtn);
-            }
+                if (paper.getStatus() == PaperStatus.ARCHIVED) {
+                    Button unarchiveBtn = new Button("Unarchive", event -> handleUnarchive(paper));
+                    unarchiveBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
+                    actions.add(unarchiveBtn);
+                } else if (paper.getStatus() == PaperStatus.APPROVED) {
+                    Button archiveBtn = new Button("Archive", event -> handleArchive(paper));
+                    archiveBtn.addThemeVariants(ButtonVariant.LUMO_ERROR);
+                    actions.add(archiveBtn);
+                }
+                return actions;
+            }).setHeader("Archive Paper").setAutoWidth(true);
 
-            boolean nextVisible = !paper.isCatalogVisible();
-            String visibilityLabel = nextVisible ? "Show in Catalog" : "Hide from Catalog";
-            Button toggleVisibilityBtn = new Button(visibilityLabel,
-                    event -> handleToggleVisibility(paper, nextVisible));
-            toggleVisibilityBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-            actions.add(toggleVisibilityBtn);
+            //will hide this for now bc it doesnt work
+//            catalogGrid.addComponentColumn(paper -> {
+//                HorizontalLayout actions = new HorizontalLayout();
+//                actions.setSpacing(true);
+//
+//                if (paper.isCatalogVisible()) {
+//                    Button hideBtn = new Button("Hide Paper", event -> handleHide(paper));
+//                    hideBtn.addThemeVariants(ButtonVariant.LUMO_ERROR);
+//                    actions.add(hideBtn);
+//                } else if (!(paper.isCatalogVisible())) {
+//                    Button showBtn = new Button("Show Paper", event -> handleShow(paper));
+//                    showBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
+//                    actions.add(showBtn);
+//                }
+//                return actions;
+//            }).setHeader("Paper Visibility").setAutoWidth(true);
+        }
+    }
 
-            return actions;
-        }).setHeader("Librarian Actions").setAutoWidth(true);
+    private void handleShow(Paper paper){
+        Admin librarian = resolveLibrarian();
+        if (librarian == null) {
+            return;
+        }
+        try {
+            paperReviewService.setCatalogVisible(paper.getId(),librarian,true);
+            showSuccess("PDF of" + paper.getTitle() + "\" is now accessible");
+            refreshGrid();
+        } catch (Exception ex) {
+            showError(ex.getMessage());
+        }
+    }
+
+    private void handleHide(Paper paper){
+        Admin librarian = resolveLibrarian();
+        if (librarian == null) {
+            return;
+        }
+        try {
+            paperReviewService.setCatalogVisible(paper.getId(),librarian,false);
+            showSuccess("PDF of" + paper.getTitle() + "\" is now unaccessible");
+            refreshGrid();
+        } catch (Exception ex) {
+            showError(ex.getMessage());
+        }
     }
 
     private void handleArchive(Paper paper) {
@@ -123,22 +159,7 @@ public class ArchiveView extends VerticalLayout {
         }
         try {
             paperReviewService.unarchive(paper.getId(), librarian);
-            showSuccess("Restored \"" + paper.getTitle() + "\" to Approved.");
-            refreshGrid();
-        } catch (Exception ex) {
-            showError(ex.getMessage());
-        }
-    }
-
-    private void handleToggleVisibility(Paper paper, boolean visible) {
-        Admin librarian = resolveLibrarian();
-        if (librarian == null) {
-            return;
-        }
-        try {
-            paperReviewService.setCatalogVisible(paper.getId(), librarian, visible);
-            String state = visible ? "visible in catalog" : "hidden from catalog";
-            showSuccess("Marked \"" + paper.getTitle() + "\" as " + state + ".");
+            showSuccess(paper.getTitle() + "\" is now unarchived and public");
             refreshGrid();
         } catch (Exception ex) {
             showError(ex.getMessage());
@@ -146,16 +167,12 @@ public class ArchiveView extends VerticalLayout {
     }
 
     private Admin resolveLibrarian() {
-        Object active = sessionAccountManager != null ? sessionAccountManager.getActive() : null;
-        if (!(active instanceof Admin admin)) {
-            showError("Sign in as a Librarian to manage archive and visibility.");
+        Optional<Admin> admin = sessionAccountManager.getActiveAdmin();
+        if (admin.get().getAdminType() != AdminType.LIBRARIAN) {
+            showError("Only a Librarian can perform archive actions.");
             return null;
         }
-        if (admin.getAdminType() != AdminType.LIBRARIAN) {
-            showError("Only a Librarian can perform archive or catalog visibility actions.");
-            return null;
-        }
-        return admin;
+        return admin.get();
     }
 
     private void refreshGrid() {

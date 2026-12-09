@@ -39,7 +39,7 @@ public class AdminRegistrationView extends VerticalLayout {
         // the input fields
         TextField first = new TextField("First name");
         TextField last = new TextField("Last name");
-        EmailField email = new EmailField("Email (@dlsud.edu.ph)");
+        EmailField email = new EmailField("Email (@dlsu.edu.ph)");
         TextField idNumber = new TextField("ID number");
         ComboBox<Department> department = new ComboBox<>("SHS department");
         department.setItems(Department.values());

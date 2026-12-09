@@ -25,7 +25,7 @@ import java.util.Map;
  * HomeView: the first page (localhost:8080/).
  * Shows a search bar, the Paper of the Day, and recommended papers.
  */
-@Route(value = "", layout = MainLayout.class)   // "" = the main address
+@Route(value = "home", layout = MainLayout.class)   // "home" = the main address
 @PageTitle("Home | The Possibilities")
 public class HomeView extends VerticalLayout {
 

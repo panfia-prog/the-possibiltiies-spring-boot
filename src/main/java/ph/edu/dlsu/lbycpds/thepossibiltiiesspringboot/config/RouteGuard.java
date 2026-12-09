@@ -16,7 +16,7 @@ import java.util.Set;
 @Component
 public class RouteGuard implements VaadinServiceInitListener {
 
-    public static final String STUDENT_HOME = "";
+    public static final String STUDENT_HOME = "home";
     public static final String ADMIN_HOME = "admin/dashboard";
     public static final String ADMIN_PREFIX = "admin";
     private static final Set<String> STUDENT_ONLY_PATHS =

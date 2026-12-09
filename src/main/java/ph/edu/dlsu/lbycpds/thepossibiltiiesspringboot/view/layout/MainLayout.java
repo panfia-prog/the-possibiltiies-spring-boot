@@ -52,7 +52,7 @@ public class MainLayout extends AppLayout implements RouterLayout {
 
         // Left menu. The second word is the page's route (the @Route value of that view).
         SideNav nav = new SideNav();
-        nav.addItem(new SideNavItem("Home", ""));
+        nav.addItem(new SideNavItem("Home", "home"));
         nav.addItem(new SideNavItem("Browse", "browse"));
         nav.addItem(new SideNavItem("My Collections", "my-collections"));
         nav.addItem(new SideNavItem("Recently Read", "recently-read"));

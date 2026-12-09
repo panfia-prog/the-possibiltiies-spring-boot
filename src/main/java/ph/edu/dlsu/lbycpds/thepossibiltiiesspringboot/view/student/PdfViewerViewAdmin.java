@@ -12,19 +12,20 @@ import com.vaadin.flow.router.OptionalParameter;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Optional;
+
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database.PaperRepository;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Admin;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.SessionManager;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.FileStorageService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.AdminLayout;
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Optional;
-// Handling: Calls ReadingHistoryService.markRead when it opens. Refuses to load if the paper is archived or not approved.
-// Contains: PDF embedded through a StreamResource in an IFrame.
+// Handling: Allows admins to view PDFs for any paper regardless of public catalog visibility or status.
+// Contains: PDF embedded through a DownloadHandler in an IFrame.
 
 @Route(value = "pdfAdmin", layout = AdminLayout.class)
 public class PdfViewerViewAdmin extends VerticalLayout implements HasUrlParameter<String> {
@@ -32,33 +33,37 @@ public class PdfViewerViewAdmin extends VerticalLayout implements HasUrlParamete
     private final PaperService paperService;
     private final FileStorageService fileStorageService;
     private final SessionManager sessionAccountManager;
+    private final PaperRepository paperRepository;
 
     private final H2 titleHeading = new H2("PDF Viewer");
     private final Paragraph statusMessage = new Paragraph();
     private final IFrame pdfFrame = new IFrame();
     private final Button backButton = new Button("Back");
 
-    public PdfViewerViewAdmin(PaperService paperService, FileStorageService fileStorageService, SessionManager sessionManager) {
+    public PdfViewerViewAdmin(
+            PaperService paperService,
+            FileStorageService fileStorageService,
+            SessionManager sessionManager, PaperRepository paperRepository) {
         this.paperService = paperService;
         this.fileStorageService = fileStorageService;
         this.sessionAccountManager = sessionManager;
+        this.paperRepository = paperRepository;
 
         setSizeFull();
         setPadding(true);
         setSpacing(true);
 
         Optional<Admin> admin = sessionAccountManager.getActiveAdmin();
-        boolean isAdmin = sessionAccountManager.getActiveAdmin()
-                .isPresent();
+        boolean isAdmin = admin != null && admin.isPresent();
 
-        if(!isAdmin) { //meaning this is a student
+        if (!isAdmin) {
             backButton.addClickListener(event ->
                     getUI().ifPresent(ui -> ui.navigate("browse")));
-        }
-        else{ //meaning this is an admin
+        } else {
             backButton.addClickListener(event ->
                     getUI().ifPresent(ui -> ui.navigate("admin/dashboard")));
         }
+
         HorizontalLayout header = new HorizontalLayout(backButton, titleHeading);
         header.setAlignItems(Alignment.CENTER);
 
@@ -86,7 +91,7 @@ public class PdfViewerViewAdmin extends VerticalLayout implements HasUrlParamete
         Optional<Paper> found = resolvePaper(parameter.trim());
         if (found.isEmpty()) {
             titleHeading.setText("PDF Viewer");
-            showFallback("Paper not found or not available in the public catalog.");
+            showFallback("Paper not found.");
             return;
         }
 
@@ -121,18 +126,17 @@ public class PdfViewerViewAdmin extends VerticalLayout implements HasUrlParamete
     }
 
     private Optional<Paper> resolvePaper(String param) {
-        Optional<Paper> byCallNumber = paperService.findPublicByCallNumber(param);
+        Optional<Paper> byCallNumber = paperRepository.findByCallNumber(param);
         if (byCallNumber.isPresent()) {
             return byCallNumber;
         }
         try {
             int id = Integer.parseInt(param);
-            return paperService.findPublicById(id);
+            return paperService.findById(id);
         } catch (NumberFormatException ignored) {
             return Optional.empty();
         }
     }
-
     private String buildPdfFileName(Paper paper) {
         String base = (paper.getCallNumber() != null && !paper.getCallNumber().isBlank())
                 ? paper.getCallNumber()

@@ -22,6 +22,7 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperStatus;
 public class PaperReviewService {
     private final PaperRepository paperRepository;
     private final PaperService paperService;
+    private final PaperSearchService paperSearchService;
     private final ObjectProvider<SearchIndexHook> searchIndexHookProvider;
 
     public interface SearchIndexHook {
@@ -31,10 +32,11 @@ public class PaperReviewService {
 
     public PaperReviewService(
             PaperRepository paperRepository,
-            PaperService paperService,
+            PaperService paperService, PaperSearchService paperSearchService,
             ObjectProvider<SearchIndexHook> searchIndexHookProvider) {
         this.paperRepository = paperRepository;
         this.paperService = paperService;
+        this.paperSearchService = paperSearchService;
         this.searchIndexHookProvider = searchIndexHookProvider;
     }
 
@@ -72,6 +74,7 @@ public class PaperReviewService {
         paper.setReviewedBy(reviewer.getEmail());
         Paper saved = paperRepository.save(paper);
         paperService.indexApprovedPaper(saved);
+        paperSearchService.refreshPaper(saved);
         notifyRefresh(saved);
         return saved;
     }

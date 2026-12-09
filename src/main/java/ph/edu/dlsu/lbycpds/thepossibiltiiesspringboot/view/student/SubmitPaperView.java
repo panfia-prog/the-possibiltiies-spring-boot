@@ -6,11 +6,15 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -19,21 +23,26 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.streams.DownloadHandler;
+import com.vaadin.flow.server.streams.DownloadResponse;
 import com.vaadin.flow.server.streams.UploadHandler;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto.PaperSubmissionForm;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Category;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Comment;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperStatus;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Student;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.SessionManager;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.CategoryService;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.CommentService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.FileStorageService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperReviewService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
@@ -47,6 +56,7 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
     private final PaperService paperService;
     private final CategoryService categoryService;
     private final FileStorageService fileStorageService;
+    private final CommentService commentService;
     private final SessionManager sessionAccountManager;
 
     private final TextField titleField = new TextField("Title");
@@ -71,11 +81,13 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
             PaperService paperService,
             CategoryService categoryService,
             FileStorageService fileStorageService,
+            CommentService commentService,
             SessionManager sessionAccountManager) {
         this.paperReviewService = paperReviewService;
         this.paperService = paperService;
         this.categoryService = categoryService;
         this.fileStorageService = fileStorageService;
+        this.commentService = commentService;
         this.sessionAccountManager = sessionAccountManager;
 
         setSpacing(true);
@@ -151,6 +163,97 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
         submissionsGrid.addColumn(Paper::getDepartment).setHeader("Department").setAutoWidth(true);
         submissionsGrid.addColumn(Paper::getStatus).setHeader("Status").setAutoWidth(true);
         submissionsGrid.addColumn(Paper::getCallNumber).setHeader("Call Number").setAutoWidth(true);
+
+        submissionsGrid.addComponentColumn(this::buildCommentsCell)
+                .setHeader("Comments")
+                .setFlexGrow(1)
+                .setAutoWidth(true);
+    }
+
+    private HorizontalLayout buildCommentsCell(Paper paper) {
+        HorizontalLayout cell = new HorizontalLayout();
+        cell.setSpacing(true);
+        cell.setAlignItems(FlexComponent.Alignment.CENTER);
+
+        PaperStatus status = paper.getStatus();
+        if (status != PaperStatus.APPROVED && status != PaperStatus.REJECTED) {
+            cell.add(new Span("—"));
+            return cell;
+        }
+
+        List<Comment> comments = commentService.findByPaperId(paper.getId());
+        cell.add(new Span(formatDecisionComments(comments)));
+
+        findLatestCommentWithPdf(comments).ifPresent(commentWithPdf -> {
+            String fileName = buildCommentFileName(paper, commentWithPdf);
+            DownloadHandler handler = DownloadHandler.fromInputStream(downloadEvent -> {
+                try {
+                    InputStream stream = fileStorageService.load(commentWithPdf.getPdfPath());
+                    return new DownloadResponse(stream, fileName, "application/pdf", -1L);
+                } catch (IOException ex) {
+                    return DownloadResponse.error(404, ex);
+                }
+            });
+
+            Anchor downloadLink = new Anchor(handler, "");
+            downloadLink.getElement().setAttribute("download", true);
+
+            Button downloadBtn = new Button("Download PDF");
+            downloadBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+            downloadLink.add(downloadBtn);
+
+            cell.add(downloadLink);
+        });
+
+        return cell;
+    }
+
+    private Optional<Comment> findLatestCommentWithPdf(List<Comment> comments) {
+        if (comments == null) {
+            return Optional.empty();
+        }
+        return comments.stream()
+                .filter(c -> c.getPdfPath() != null && !c.getPdfPath().isBlank())
+                .findFirst();
+    }
+
+    private String buildCommentFileName(Paper paper, Comment comment) {
+        String raw = (comment.getOriginalPdfName() != null && !comment.getOriginalPdfName().isBlank())
+                ? comment.getOriginalPdfName().trim()
+                : ((paper.getCallNumber() != null && !paper.getCallNumber().isBlank())
+                   ? paper.getCallNumber().trim() + "-comment.pdf"
+                   : "paper-" + paper.getId() + "-comment.pdf");
+        String sanitized = raw.replaceAll("[^A-Za-z0-9._-]", "_");
+        return sanitized.toLowerCase(Locale.ROOT).endsWith(".pdf") ? sanitized : sanitized + ".pdf";
+    }
+
+    private String formatDecisionComments(List<Comment> comments) {
+        if (comments == null || comments.isEmpty()) {
+            return "No comments";
+        }
+
+        Comment latest = comments.get(0);
+        String textPart = (latest.getCommentText() != null && !latest.getCommentText().isBlank())
+                ? latest.getCommentText().trim()
+                : "";
+        String pdfPart = (latest.getOriginalPdfName() != null && !latest.getOriginalPdfName().isBlank())
+                ? "PDF: " + latest.getOriginalPdfName().trim()
+                : (latest.getPdfPath() != null && !latest.getPdfPath().isBlank() ? "PDF attached" : "");
+
+        String summary;
+        if (!textPart.isEmpty() && !pdfPart.isEmpty()) {
+            summary = textPart + " (" + pdfPart + ")";
+        } else if (!textPart.isEmpty()) {
+            summary = textPart;
+        } else if (!pdfPart.isEmpty()) {
+            summary = pdfPart;
+        } else {
+            summary = "Comment attached";
+        }
+
+        return comments.size() > 1
+                ? summary + " (+" + (comments.size() - 1) + " more)"
+                : summary;
     }
 
     private void handleSubmit() {

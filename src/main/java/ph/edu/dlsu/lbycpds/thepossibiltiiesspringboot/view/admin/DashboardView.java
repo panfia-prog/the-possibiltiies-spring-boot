@@ -170,9 +170,6 @@ public class DashboardView extends VerticalLayout {
 
     private void refreshGrid() {
         List<Paper> items = paperService.findAll().stream()
-                .filter(p -> showArchivedOnly
-                        ? p.getStatus() == PaperStatus.ARCHIVED
-                        : (p.getStatus() == PaperStatus.APPROVED || p.getStatus() == PaperStatus.ARCHIVED))
                 .toList();
         yearLookupGrid.setItems(items);
         emptyMessage.setVisible(items.isEmpty());

@@ -4,6 +4,7 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto.AdminRegistrationForm;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.exception.ValidationException;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.AdminType;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.AuthService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.RegistrationService;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -26,16 +27,19 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+// Admin sign up page. Same as the student page, plus the admin type
+// and the admin registration code (the shared code from application.properties).
 @Route("register-admin")
 @PageTitle("Admin sign up | The Possibilities")
 public class AdminRegistrationView extends VerticalLayout {
 
-    public AdminRegistrationView(RegistrationService registration) {
+    public AdminRegistrationView(RegistrationService registration, AuthService auth) {
         setAlignItems(FlexComponent.Alignment.CENTER);
 
+        // the input fields
         TextField first = new TextField("First name");
         TextField last = new TextField("Last name");
-        EmailField email = new EmailField("Email (@dlsu.edu.ph)");
+        EmailField email = new EmailField("Email (@dlsud.edu.ph)");
         TextField idNumber = new TextField("ID number");
         ComboBox<Department> department = new ComboBox<>("SHS department");
         department.setItems(Department.values());
@@ -98,7 +102,11 @@ public class AdminRegistrationView extends VerticalLayout {
             try {
                 registration.registerAdmin(f);
                 Notification.show("Admin account created. You can log in now.");
-                UI.getCurrent().navigate(LoginView.class);
+                if (auth.isLoggedIn()) {
+                    UI.getCurrent().getPage().setLocation("login?add=true");
+                } else {
+                    UI.getCurrent().navigate(LoginView.class);
+                }
             } catch (ValidationException ex) {
                 showError(ex, errors);
             }

@@ -3,6 +3,7 @@ package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.auth;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto.StudentRegistrationForm;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.exception.ValidationException;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.AuthService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.RegistrationService;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -30,7 +31,7 @@ import java.util.function.Consumer;
 @PageTitle("Student sign up | The Possibilities")
 public class StudentRegistrationView extends VerticalLayout {
 
-    public StudentRegistrationView(RegistrationService registration) {
+    public StudentRegistrationView(RegistrationService registration, AuthService auth) {
         setAlignItems(FlexComponent.Alignment.CENTER);
 
         TextField first = new TextField("First name");
@@ -38,8 +39,9 @@ public class StudentRegistrationView extends VerticalLayout {
         EmailField email = new EmailField("Email (@dlsud.edu.ph)");
         TextField idNumber = new TextField("ID number");
         ComboBox<Department> department = new ComboBox<>("SHS department");
+        // students can pick any strand except Librarian
         department.setItems(Arrays.stream(Department.values()).filter(d -> d != Department.LIBRARIAN).toList());
-        department.setItemLabelGenerator(Department::getLabel);
+        department.setItemLabelGenerator(Department::getLabel);   // shows the nice name in the dropdown
         PasswordField password = new PasswordField("Password (min 8 characters)");
         PasswordField confirm = new PasswordField("Confirm password");
 
@@ -52,6 +54,7 @@ public class StudentRegistrationView extends VerticalLayout {
         binder.forField(password).bind(StudentRegistrationForm::getPassword, StudentRegistrationForm::setPassword);
         binder.forField(confirm).bind(StudentRegistrationForm::getConfirmPassword, StudentRegistrationForm::setConfirmPassword);
 
+        // field name (used by ValidationException) -> what to do to show the error on that field
         Map<String, Consumer<String>> errors = new LinkedHashMap<>();
         errors.put("firstName", msg -> { first.setErrorMessage(msg); first.setInvalid(true); });
         errors.put("lastName", msg -> { last.setErrorMessage(msg); last.setInvalid(true); });
@@ -84,7 +87,11 @@ public class StudentRegistrationView extends VerticalLayout {
             try {
                 registration.registerStudent(f);
                 Notification.show("Account created. You can log in now.");
-                UI.getCurrent().navigate(LoginView.class);
+                if (auth.isLoggedIn()) {
+                    UI.getCurrent().getPage().setLocation("login?add=true");
+                } else {
+                    UI.getCurrent().navigate(LoginView.class);
+                }
             } catch (ValidationException ex) {
                 showError(ex, errors);
             }

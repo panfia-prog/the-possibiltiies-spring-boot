@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
+
 @Component
 public class RouteGuard implements VaadinServiceInitListener {
 
@@ -51,9 +52,10 @@ public class RouteGuard implements VaadinServiceInitListener {
         }
 
         if (isPublic) {
-            boolean adding = target == LoginView.class
-                    && event.getLocation().getQueryParameters().getParameters().containsKey("add");
-            if (!adding) event.forwardTo(homeRouteFor(user));
+            if (target == LoginView.class) {
+                boolean adding = event.getLocation().getQueryParameters().getParameters().containsKey("add");
+                if (!adding) event.forwardTo(homeRouteFor(user));
+            }
             return;
         }
 

@@ -1,6 +1,7 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.auth;
 
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.exception.ValidationException;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.AuthService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.PasswordResetService;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -21,14 +22,19 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+// The page opened from the emailed link, like /reset/abc123.
+// The last part of the address is the token (the secret code).
+// If the token is good we show the new password form, if not we show a message.
 @Route("reset")
 @PageTitle("Reset password | The Possibilities")
 public class ResetPasswordView extends VerticalLayout implements HasUrlParameter<String> {
 
     private final PasswordResetService resets;
+    private final AuthService auth;
 
-    public ResetPasswordView(PasswordResetService resets) {
+    public ResetPasswordView(PasswordResetService resets, AuthService auth) {
         this.resets = resets;
+        this.auth = auth;
         setAlignItems(FlexComponent.Alignment.CENTER);
     }
 
@@ -61,7 +67,11 @@ public class ResetPasswordView extends VerticalLayout implements HasUrlParameter
             try {
                 resets.resetPassword(token, password.getValue(), confirm.getValue());
                 Notification.show("Password updated. Please log in.");
-                UI.getCurrent().navigate(LoginView.class);
+                if (auth.isLoggedIn()) {
+                    UI.getCurrent().getPage().setLocation("login?add=true");
+                } else {
+                    UI.getCurrent().navigate(LoginView.class);
+                }
             } catch (ValidationException ex) {
                 showError(ex, errors);
             }

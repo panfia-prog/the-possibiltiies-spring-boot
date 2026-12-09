@@ -19,6 +19,7 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperReviewS
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.AdminLayout;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.student.PdfViewerViewAdmin;
 // Handling: Calls PaperReviewService.archive and unarchive. Librarian only.
 // Contains: Grid of approved and archived papers with archive, unarchive and catalog visibility toggle.
 
@@ -46,18 +47,9 @@ public class ArchiveView extends VerticalLayout {
         setPadding(true);
 
         add(new H2("Archive"));
-
-        Button allManageableBtn = new Button("Approved & Archived", event -> {
-            showArchivedOnly = false;
-            refreshGrid();
-        });
-        Button archivedOnlyBtn = new Button("Archived Only", event -> {
-            showArchivedOnly = true;
-            refreshGrid();
-        });
         Button refreshBtn = new Button("Refresh", event -> refreshGrid());
 
-        HorizontalLayout filterBar = new HorizontalLayout(allManageableBtn, archivedOnlyBtn, refreshBtn);
+        HorizontalLayout filterBar = new HorizontalLayout(refreshBtn);
 
         configureGrid();
         refreshGrid();
@@ -71,128 +63,25 @@ public class ArchiveView extends VerticalLayout {
         catalogGrid.addColumn(Paper::getAuthors).setHeader("Authors").setAutoWidth(true);
         catalogGrid.addColumn(Paper::getDepartment).setHeader("Department").setAutoWidth(true);
         catalogGrid.addColumn(Paper::getYear).setHeader("Year").setWidth("100px");
-//        catalogGrid.addColumn(Paper::getStatus).setHeader("Status").setAutoWidth(true);
-
-        Optional<Admin> admin = sessionAccountManager.getActiveAdmin();
-        if (admin.get().isLibrarian()){
-            catalogGrid.addComponentColumn(paper -> {
-                HorizontalLayout actions = new HorizontalLayout();
-                actions.setSpacing(true);
-
-                if (paper.getStatus() == PaperStatus.ARCHIVED) {
-                    Button unarchiveBtn = new Button("Unarchive", event -> handleUnarchive(paper));
-                    unarchiveBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
-                    actions.add(unarchiveBtn);
-                } else if (paper.getStatus() == PaperStatus.APPROVED) {
-                    Button archiveBtn = new Button("Archive", event -> handleArchive(paper));
-                    archiveBtn.addThemeVariants(ButtonVariant.LUMO_ERROR);
-                    actions.add(archiveBtn);
+        catalogGrid.addComponentColumn(paper -> {
+            Button openPdf = new Button("View PDF");
+            openPdf.addClickListener(event -> {
+                if (paper != null && paper.getCallNumber() != null && !paper.getCallNumber().isBlank()) {
+                    getUI().ifPresent(ui -> ui.navigate(PdfViewerViewAdmin.class, paper.getCallNumber()));
+                } else if (paper != null) {
+                    getUI().ifPresent(ui -> ui.navigate(PdfViewerViewAdmin.class, String.valueOf(paper.getId())));
                 }
-                return actions;
-            }).setHeader("Archive Paper").setAutoWidth(true);
-
-            //will hide this for now bc it doesnt work
-//            catalogGrid.addComponentColumn(paper -> {
-//                HorizontalLayout actions = new HorizontalLayout();
-//                actions.setSpacing(true);
-//
-//                if (paper.isCatalogVisible()) {
-//                    Button hideBtn = new Button("Hide Paper", event -> handleHide(paper));
-//                    hideBtn.addThemeVariants(ButtonVariant.LUMO_ERROR);
-//                    actions.add(hideBtn);
-//                } else if (!(paper.isCatalogVisible())) {
-//                    Button showBtn = new Button("Show Paper", event -> handleShow(paper));
-//                    showBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
-//                    actions.add(showBtn);
-//                }
-//                return actions;
-//            }).setHeader("Paper Visibility").setAutoWidth(true);
-        }
-    }
-
-    private void handleShow(Paper paper){
-        Admin librarian = resolveLibrarian();
-        if (librarian == null) {
-            return;
-        }
-        try {
-            paperReviewService.setCatalogVisible(paper.getId(),librarian,true);
-            showSuccess("PDF of" + paper.getTitle() + "\" is now accessible");
-            refreshGrid();
-        } catch (Exception ex) {
-            showError(ex.getMessage());
-        }
-    }
-
-    private void handleHide(Paper paper){
-        Admin librarian = resolveLibrarian();
-        if (librarian == null) {
-            return;
-        }
-        try {
-            paperReviewService.setCatalogVisible(paper.getId(),librarian,false);
-            showSuccess("PDF of" + paper.getTitle() + "\" is now unaccessible");
-            refreshGrid();
-        } catch (Exception ex) {
-            showError(ex.getMessage());
-        }
-    }
-
-    private void handleArchive(Paper paper) {
-        Admin librarian = resolveLibrarian();
-        if (librarian == null) {
-            return;
-        }
-        try {
-            paperReviewService.archive(paper.getId(), librarian);
-            showSuccess("Archived \"" + paper.getTitle() + "\".");
-            refreshGrid();
-        } catch (Exception ex) {
-            showError(ex.getMessage());
-        }
-    }
-
-    private void handleUnarchive(Paper paper) {
-        Admin librarian = resolveLibrarian();
-        if (librarian == null) {
-            return;
-        }
-        try {
-            paperReviewService.unarchive(paper.getId(), librarian);
-            showSuccess(paper.getTitle() + "\" is now unarchived and public");
-            refreshGrid();
-        } catch (Exception ex) {
-            showError(ex.getMessage());
-        }
-    }
-
-    private Admin resolveLibrarian() {
-        Optional<Admin> admin = sessionAccountManager.getActiveAdmin();
-        if (admin.get().getAdminType() != AdminType.LIBRARIAN) {
-            showError("Only a Librarian can perform archive actions.");
-            return null;
-        }
-        return admin.get();
+            });
+            return openPdf;
+        }).setHeader("View Paper").setAutoWidth(true);
     }
 
     private void refreshGrid() {
         List<Paper> items = paperService.findAll().stream()
-                .filter(p -> showArchivedOnly
-                        ? p.getStatus() == PaperStatus.ARCHIVED
-                        : (p.getStatus() == PaperStatus.APPROVED || p.getStatus() == PaperStatus.ARCHIVED))
+                .filter(p -> p.getStatus() == PaperStatus.ARCHIVED)
                 .toList();
         catalogGrid.setItems(items);
         emptyMessage.setVisible(items.isEmpty());
     }
 
-    private void showSuccess(String message) {
-        Notification.show(message, 3500, Notification.Position.TOP_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-    }
-
-    private void showError(String message) {
-        String text = (message == null || message.isBlank()) ? "Action failed." : message;
-        Notification.show(text, 4000, Notification.Position.TOP_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-    }
 }

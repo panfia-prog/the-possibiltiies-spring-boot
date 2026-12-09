@@ -5,18 +5,21 @@ import com.vaadin.flow.component.html.IFrame;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.router.BeforeEvent;
-import com.vaadin.flow.router.HasUrlParameter;
-import com.vaadin.flow.router.OptionalParameter;
-import com.vaadin.flow.router.Route;
+import com.vaadin.flow.router.*;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
+
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Admin;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Student;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.User;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.SessionManager;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.FileStorageService;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper.PaperService;
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.AdminLayout;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
 // Handling: Calls ReadingHistoryService.markRead when it opens. Refuses to load if the paper is archived or not approved.
 // Contains: PDF embedded through a StreamResource in an IFrame.
@@ -26,22 +29,34 @@ public class PdfViewerView extends VerticalLayout implements HasUrlParameter<Str
 
     private final PaperService paperService;
     private final FileStorageService fileStorageService;
+    private final SessionManager sessionAccountManager;
 
     private final H2 titleHeading = new H2("PDF Viewer");
     private final Paragraph statusMessage = new Paragraph();
     private final IFrame pdfFrame = new IFrame();
+    private final Button backButton = new Button("Back");
 
-    public PdfViewerView(PaperService paperService, FileStorageService fileStorageService) {
+    public PdfViewerView(PaperService paperService, FileStorageService fileStorageService, SessionManager sessionManager) {
         this.paperService = paperService;
         this.fileStorageService = fileStorageService;
+        this.sessionAccountManager = sessionManager;
 
         setSizeFull();
         setPadding(true);
         setSpacing(true);
 
-        Button backButton = new Button("Back to Browse", event ->
-                getUI().ifPresent(ui -> ui.navigate("browse")));
+        Optional<Admin> admin = sessionAccountManager.getActiveAdmin();
+        boolean isAdmin = sessionAccountManager.getActiveAdmin()
+                .isPresent();
 
+        if(!isAdmin) { //meaning this is a student
+            backButton.addClickListener(event ->
+                    getUI().ifPresent(ui -> ui.navigate("browse")));
+        }
+        else{ //meaning this is an admin
+            backButton.addClickListener(event ->
+                    getUI().ifPresent(ui -> ui.navigate("admin/dashboard")));
+        }
         HorizontalLayout header = new HorizontalLayout(backButton, titleHeading);
         header.setAlignItems(Alignment.CENTER);
 

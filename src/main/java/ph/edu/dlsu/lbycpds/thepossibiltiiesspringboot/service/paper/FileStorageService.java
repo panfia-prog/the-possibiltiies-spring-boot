@@ -11,6 +11,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 
+// handles PDF storage
+// PDF files, whether paper or comments for the paper, go to the uploads/papers folder in this project
+
 @Service
 public class FileStorageService {
     private final Path uploadRoot;
@@ -23,18 +26,6 @@ public class FileStorageService {
         this.uploadRoot = Paths.get(uploadDir).toAbsolutePath().normalize();
         this.maxBytes = Math.max(1L, maxPdfSizeMb) * 1024L * 1024L;
         Files.createDirectories(this.uploadRoot);
-    }
-
-    public boolean existsByCallNumber(String callNumber) {
-        if (callNumber == null || callNumber.isBlank()) {
-            return false;
-        }
-        try {
-            Path target = resolveCallNumberPath(callNumber);
-            return Files.exists(target);
-        } catch (IllegalArgumentException | SecurityException e) {
-            return false;
-        }
     }
 
     public String save(

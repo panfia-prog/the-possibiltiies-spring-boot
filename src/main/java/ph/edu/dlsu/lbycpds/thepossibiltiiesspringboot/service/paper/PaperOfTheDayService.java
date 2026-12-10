@@ -1,7 +1,6 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper;
 
 // Pick a random approved paper once per day and cache it by date.
-// Contains: getToday:
 
 import org.springframework.stereotype.Service;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;

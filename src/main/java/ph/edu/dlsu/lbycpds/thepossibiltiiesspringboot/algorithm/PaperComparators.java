@@ -1,7 +1,8 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.algorithm;
 
-// Reverse a comparator for descending order.
-// Contains: by year, title, call number
+// Paper Comparator
+// used as the comparator for the merge sort
+// can compare papers by year, title, call number and author
 
 import java.util.Comparator;
 import java.util.Locale;

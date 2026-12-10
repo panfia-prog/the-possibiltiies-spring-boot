@@ -21,6 +21,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+// Data Initializer
+// for seeding sample papers and a sample student account upon running
+// Data Structures Used: List, Array
+
 @Component
 public class DataInitializer implements CommandLineRunner {
 

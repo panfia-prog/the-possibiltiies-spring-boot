@@ -1,7 +1,8 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper;
 
-// Builds and uses InvertedIndex plus Bm25Scorer. Rebuild the index when a paper is approved.
-// Contains: search(query)
+// builds and uses InvertedIndex plus Bm25Scorer
+// rebuilds the index when a paper is approved
+// Data Structures Used: Inverted Index, List, HashMap
 
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;

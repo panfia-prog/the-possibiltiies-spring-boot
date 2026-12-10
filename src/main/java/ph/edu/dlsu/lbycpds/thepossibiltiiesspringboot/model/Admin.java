@@ -1,7 +1,6 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model;
 
-// Created only through Admin registration
-// Contains: AdminType adminType
+// admin entity
 
 import jakarta.persistence.*;
 

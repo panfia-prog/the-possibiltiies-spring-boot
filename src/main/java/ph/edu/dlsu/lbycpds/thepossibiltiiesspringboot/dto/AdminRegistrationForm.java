@@ -6,6 +6,8 @@ package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.AdminType;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
 
+// getter and setter methods related to admin account registration
+
 public class AdminRegistrationForm {
 
     private String firstName;

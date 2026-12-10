@@ -9,6 +9,9 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 import java.util.Properties;
 
+// Mail Config
+// configurations for the forgot password email send feature
+
 @Configuration
 public class MailConfig {
 

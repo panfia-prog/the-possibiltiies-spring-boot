@@ -1,7 +1,9 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.algorithm;
 
+// Merge Sort Algorithm
 // Hand-written merge sort.
-// Contains: sort(List<T>, Comparator<T>)
+// Splits the data then sorta and merges the data
+// Data Structures Used: ArrayDeque, ArrayList
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -11,16 +13,20 @@ import java.util.List;
 
 public class MergeSorter {
 
+    //public method being called
+    //takes a list of any type and a comparator
     public <T> List<T> sort(List<T> items, Comparator<? super T> comparator) {
-        if (items == null || items.isEmpty()) {
+        if (items == null || items.isEmpty()) { //null or empty check
             return new ArrayList<>();
         }
+
+        //base case, returns the sorted list
         if (items.size() == 1) {
             return new ArrayList<>(items);
         }
 
-        Comparator<? super T> effectiveComparator =
-                comparator != null ? comparator : (a, b) -> 0;
+        //prevents null exception if comparator is null
+        Comparator<? super T> effectiveComparator = comparator != null ? comparator : (a, b) -> 0;
 
         Deque<List<T>> sortq = new ArrayDeque<>();
         split(items, sortq);
@@ -28,17 +34,20 @@ public class MergeSorter {
     }
 
     private <T> void split(List<T> list, Deque<List<T>> sortq) {
+        //base case
         if (list.size() <= 1) {
             sortq.addLast(new ArrayList<>(list));
             return;
         }
 
+        //splitting into two halves
         int halvesSize = list.size() / 2;
         int leftHalf = (list.size() % 2 == 0) ? halvesSize : halvesSize + 1;
 
         List<T> left = new ArrayList<>(list.subList(0, leftHalf));
         List<T> right = new ArrayList<>(list.subList(leftHalf, list.size()));
 
+        //further splitting the halves
         split(left, sortq);
         split(right, sortq);
     }

@@ -1,7 +1,6 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model;
 
-// Written on every login attempt. Admins read it.
-// contains: user, timestamp, success
+// written on every login attempt and viewable by librarian
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;

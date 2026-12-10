@@ -10,6 +10,9 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Comment;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database.CommentRepository;
 
+// reviewers can upload a PDF of their comments when approving or rejecting the paper
+// Data Structures Used: List
+
 @Service
 public class CommentService {
 

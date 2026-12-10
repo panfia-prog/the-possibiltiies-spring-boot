@@ -1,7 +1,6 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account;
 
 // Spring Mail. For the demo, also print the reset link to the console so it works without SMTP.
-// Contains: send(to, subject, body)
 
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.config.AppProperties;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.User;

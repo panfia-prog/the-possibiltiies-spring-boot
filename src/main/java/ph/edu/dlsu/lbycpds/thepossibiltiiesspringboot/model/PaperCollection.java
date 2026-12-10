@@ -1,7 +1,7 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model;
 
-// A student can have many collections.
-// contains: id, name, owner (Student), Set<Paper>
+// paper collection entity
+// utilized for creating students' paper collections
 
 import jakarta.persistence.*;
 import java.util.HashSet;

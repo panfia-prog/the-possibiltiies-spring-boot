@@ -1,7 +1,11 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper;
 
-// Approve, reject and edit check that the admin is a Professor/Adviser in the paper's department. Archive and catalog visibility check for Librarian. Submissions wait in a FIFO queue.
-// Contains: submit, approve, reject, edit, archive, unarchive
+// service used for all things related to altering the paper status
+// student submits a paper that gets added to the queue
+// professor/adviser can view the queue and approve or reject a paper
+// librarians can archive and unarchive papers
+// Data Structures Used: Array Deque, List
+
 import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.Comparator;
@@ -92,21 +96,6 @@ public class PaperReviewService {
     }
 
     @Transactional
-    public Paper edit(int paperId, Admin reviewer, String title, int year, String citation, String authors, String abstractText) {
-        Paper paper = getPaperOrThrow(paperId);
-        requireAdviserForDepartment(reviewer, paper.getDepartment());
-        paper.setTitle(title);
-        paper.setYear(year);
-        paper.setCitation(citation);
-        paper.setAuthors(authors);
-        paper.setAbstractText(abstractText);
-        paper.setReviewedBy(reviewer.getEmail());
-        Paper saved = paperRepository.save(paper);
-        notifyRefresh(saved);
-        return saved;
-    }
-
-    @Transactional
     public Paper archive(int paperId, Admin librarian) {
         Paper paper = getPaperOrThrow(paperId);
         requireLibrarian(librarian);
@@ -125,17 +114,6 @@ public class PaperReviewService {
         paper.setReviewedBy(librarian.getEmail());
         Paper saved = paperRepository.save(paper);
         paperService.indexApprovedPaper(saved);
-        notifyRefresh(saved);
-        return saved;
-    }
-
-    @Transactional
-    public Paper setCatalogVisible(int paperId, Admin librarian, boolean visible) {
-        Paper paper = getPaperOrThrow(paperId);
-        requireLibrarian(librarian);
-        paper.setCatalogVisible(visible);
-        paper.setReviewedBy(librarian.getEmail());
-        Paper saved = paperRepository.save(paper);
         notifyRefresh(saved);
         return saved;
     }

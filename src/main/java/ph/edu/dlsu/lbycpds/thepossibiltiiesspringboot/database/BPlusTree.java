@@ -7,8 +7,12 @@ import java.util.List;
 import java.util.function.Function;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 
+// B+ Tree Data Structure
+// used by paperservice to create an in-memory storage that sorts by year
+// this tree includes an internal sorting algorithm ensuring that the tree is balanced and leaves are sorted
+// Data Structures Used: List, Arraylist,
+// Implementation is a modified version of: https://www.geeksforgeeks.org/java/b-tree-in-java/
 
-// B+ Tree
 public class BPlusTree<K extends Comparable<K>> {
     private static class IndexedPaper<K extends Comparable<K>> {
         final K key;

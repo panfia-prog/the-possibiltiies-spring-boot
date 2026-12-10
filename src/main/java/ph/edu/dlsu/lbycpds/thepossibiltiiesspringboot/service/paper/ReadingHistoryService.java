@@ -1,7 +1,7 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper;
 
-// Called from PdfViewerView when it opens.
-// Contains: markRead, recent(student, n)
+// called from PdfViewerView when it opens
+// Data Structures Used: List
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

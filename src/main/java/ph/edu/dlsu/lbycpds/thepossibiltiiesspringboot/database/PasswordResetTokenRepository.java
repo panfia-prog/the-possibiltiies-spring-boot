@@ -1,8 +1,7 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database;
 
-// Used by: PasswordResetService
-// Contains: Optional<PasswordResetToken> findByToken(String), void deleteByExpiresAtBefore(LocalDateTime)
-
+// Password Reset Token Repository
+// for storing and accessing password tokens
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PasswordResetToken;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -8,6 +8,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+// Security Config
+// configurations for the website's security
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {

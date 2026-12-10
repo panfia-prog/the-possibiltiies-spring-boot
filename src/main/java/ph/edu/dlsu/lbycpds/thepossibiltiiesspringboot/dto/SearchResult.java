@@ -2,7 +2,8 @@ package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.dto;
 
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 
-// Returned by PaperSearchService, already ordered by score (highest first).
+// getter and setter methods related to searching for papers
+
 public class SearchResult {
 
     private final Paper paper;

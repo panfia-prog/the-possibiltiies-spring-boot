@@ -12,6 +12,8 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
+// paper comments entity
+
 @Entity
 @Table(name = "paper_comments")
 public class Comment {

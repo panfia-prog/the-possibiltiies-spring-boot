@@ -16,8 +16,8 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.PaperStatus;
 
-// Public lists return APPROVED and catalogVisible papers only.
-// CRUD, findApproved(), findById()
+// methods for creating and reading the paper
+// Data Structures Used: List
 
 @Service
 public class PaperService {
@@ -56,11 +56,6 @@ public class PaperService {
     @Transactional(readOnly = true)
     public List<Paper> findAll() {
         return paperRepository.findAll();
-    }
-
-    @Transactional
-    public void deleteById(int id) {
-        paperRepository.deleteById(id);
     }
 
     @Transactional(readOnly = true)
@@ -120,18 +115,6 @@ public class PaperService {
     }
 
     @Transactional(readOnly = true)
-    public List<Paper> findByAuthor(String text) {
-        if (text == null || text.isBlank()) {
-            return Collections.emptyList();
-        }
-        String needle = text.toLowerCase();
-        return findPublicCatalog().stream()
-                .filter(paper -> paper.getAuthors() != null
-                        && paper.getAuthors().toLowerCase().contains(needle))
-                .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
     public List<Paper> findByCategory(Category c) {
         if (c == null) {
             return Collections.emptyList();
@@ -147,8 +130,6 @@ public class PaperService {
     private boolean isPublicCatalogPaper(Paper paper) {
         return paper != null
                 && paper.isCatalogVisible()
-//                && (paper.getStatus() == PaperStatus.APPROVED);
-                //if want to show archived and approved
                 && (paper.getStatus() == PaperStatus.APPROVED || paper.getStatus() == PaperStatus.ARCHIVED);
     }
 

@@ -1,7 +1,7 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database;
 
-// Used by: ReadingHistoryService, RecommendationService
-// Contains: Optional<ReadingHistory> findByStudentAndPaper(...), List<ReadingHistory> findTop10ByStudentOrderByLastReadAtDesc(Student)
+// Reading History Repository
+// for storing and accessing methods related to finding the student's recently read paper
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.*;

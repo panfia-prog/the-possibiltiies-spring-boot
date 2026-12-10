@@ -1,7 +1,8 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model;
 
-// Professor/Adviser reviews, verifies, edits and approves papers for their own department. Librarian archives papers and controls catalog visibility.
-// Contains:LIBRARIAN, PROFESSOR_ADVISER
+// for the specific admin type
+// librarians are able to archive papers, view the submission queue, view logins, and view all the overall papers
+// professors/advisers can approve or reject papers from the submission queue and view all the overall papers
 
 public enum AdminType {
     LIBRARIAN("Librarian"),

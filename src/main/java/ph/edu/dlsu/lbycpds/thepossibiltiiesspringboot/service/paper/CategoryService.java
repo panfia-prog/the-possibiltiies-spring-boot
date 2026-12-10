@@ -1,7 +1,7 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper;
 
 // Seed the categories at startup.
-// Contains: list, create, assign
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;

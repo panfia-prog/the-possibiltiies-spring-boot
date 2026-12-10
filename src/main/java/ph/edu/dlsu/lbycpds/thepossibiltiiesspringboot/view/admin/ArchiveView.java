@@ -230,14 +230,4 @@ public class ArchiveView extends VerticalLayout {
         return sortService.sort(papers, "year", true);
     }
 
-    private void showSuccess(String message) {
-        Notification.show(message, 3500, Notification.Position.TOP_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-    }
-
-    private void showError(String message) {
-        String text = (message == null || message.isBlank()) ? "Action failed." : message;
-        Notification.show(text, 4000, Notification.Position.TOP_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-    }
 }

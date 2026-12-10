@@ -6,8 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Department;
 
-// Handling: year between 1990 and the current year. PDF checks (type and size) happen in FileStorageService.
-// Fields: title, year, citation, authors, abstractText, department, categoryIds, PDF upload (filename + InputStream)
+// getter and setter methods related to submitting papers
 
 public class PaperSubmissionForm {
     public static final int MIN_YEAR = 1990;

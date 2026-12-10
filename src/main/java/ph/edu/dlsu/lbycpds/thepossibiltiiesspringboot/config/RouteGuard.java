@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
+// Route Guard
+// ensures that users will only go to the routes/views that are available to their role
+// Data Structures Used: Set
 
 @Component
 public class RouteGuard implements VaadinServiceInitListener {

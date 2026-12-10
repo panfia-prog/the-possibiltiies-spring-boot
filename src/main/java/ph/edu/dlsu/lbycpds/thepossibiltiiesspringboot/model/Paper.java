@@ -1,7 +1,6 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model;
 
-// Status drives everything: PENDING -> APPROVED or REJECTED, then ARCHIVED.
-// An archived paper keeps its details but hides the PDF.
+// paper entity
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

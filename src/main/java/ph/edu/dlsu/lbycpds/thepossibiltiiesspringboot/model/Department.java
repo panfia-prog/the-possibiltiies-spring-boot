@@ -1,5 +1,6 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model;
 
+// specific department types
 
 public enum Department {
     ABM("Accountancy, Business and Management"),

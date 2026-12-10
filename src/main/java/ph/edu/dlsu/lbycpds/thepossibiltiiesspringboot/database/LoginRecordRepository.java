@@ -6,6 +6,9 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.User;
 
 import java.util.List;
 
+// Login Record Repository
+// for storing and accessing logins
+
 public interface LoginRecordRepository extends JpaRepository<LoginRecord, Long> {
 
     // Fetch the 50 most recent login logs

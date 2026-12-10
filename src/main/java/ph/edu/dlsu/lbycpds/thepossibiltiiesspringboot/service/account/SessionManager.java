@@ -1,7 +1,6 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account;
 
 // Keeps a list of signed-in accounts in the VaadinSession and one active account. This is the Google-style account switcher.
-// Contains: addAccount, switchTo, getActive, getAllSigned, remove
 
 import org.springframework.context.annotation.Scope;            // Added
 import org.springframework.context.annotation.ScopedProxyMode;  // Added
@@ -19,11 +18,6 @@ import java.util.List;
 import java.util.Optional;
 
 @Component
-//@VaadinSessionScope
-/*
-Both store data per browser session, but the change gives Spring
-a placeholder at startup so your app doesn't crash before the first user visits.
- */
 @Scope(value = "vaadin-session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 public class SessionManager {
 

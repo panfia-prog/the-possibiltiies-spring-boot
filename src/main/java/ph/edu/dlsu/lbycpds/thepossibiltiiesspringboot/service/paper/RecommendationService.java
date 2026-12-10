@@ -1,8 +1,7 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper;
 
 // Take the categories from the student's history and collections, then return unread approved papers in those categories.
-// Contains: recommendFor(student)
-
+// Data Structures Used: List, Priority Queue
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database.*;

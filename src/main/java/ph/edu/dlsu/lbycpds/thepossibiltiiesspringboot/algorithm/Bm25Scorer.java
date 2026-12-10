@@ -1,7 +1,8 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.algorithm;
 
+// BM25 Scorer Algorithm
 // Ranks matches. A PriorityQueue returns the top N.
-// Contains: score(query, paper)
+// Data Structures Used: List, HashMap, PriorityQueue, ArrayList
 
 import java.util.*;
 

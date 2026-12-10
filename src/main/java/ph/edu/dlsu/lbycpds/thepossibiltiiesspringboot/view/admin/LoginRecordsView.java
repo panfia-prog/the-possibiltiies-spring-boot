@@ -1,8 +1,5 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.admin;
 
-// Handling: Calls LoginRecordService.findRecent. Member 1 owns this view.
-// Contains: Grid of recent logins with time and success or failure.
-
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.config.RouteGuard;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.LoginRecord;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.account.AuthService;
@@ -22,8 +19,6 @@ import com.vaadin.flow.router.Route;
 
 import java.time.format.DateTimeFormatter;
 
-// Admin page that shows the latest login attempts (successful and failed).
-// Only librarians can open it.
 @Route(value = "admin/login-records", layout = AdminLayout.class)
 @PageTitle("Login Records | The Possibilities")
 public class LoginRecordsView extends VerticalLayout implements BeforeEnterObserver {

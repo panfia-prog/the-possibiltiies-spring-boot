@@ -1,14 +1,6 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.algorithm;
 
-// Lowercase and split titles, abstracts and keywords. Provide add(paper) and lookup(term).
-// Contains: Map<String, Set<Long>> from word to paper ids
-
-import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
-
-import java.util.*;
-
-public class InvertedIndex {
-
+// Inverted Index Data Structure
     /* Take the keywords from the search bar it should:
         - throw away stop words
         - split on anything that is not a letter or digit
@@ -16,6 +8,13 @@ public class InvertedIndex {
         - lowercase all user input
         - return remaining words in order
      */
+// Data Structures Used: ArrayList, HashMap
+import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.Paper;
+
+import java.util.*;
+
+public class InvertedIndex {
+
 
     // Remove stop words
     private static final Set<String> STOP_WORDS = Set.of(

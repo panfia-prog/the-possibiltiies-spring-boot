@@ -1,7 +1,9 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper;
 
-// Delegates to MergeSorter with a comparator from PaperComparators.
-// sort(list, field, asc)
+// for paper sorting using merge sorter and paper comprator
+// Data structures Used: ArrayList
+// Algorithm Used: Merge sort
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

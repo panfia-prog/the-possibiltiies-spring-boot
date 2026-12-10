@@ -1,7 +1,7 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.database;
 
-// Used by: CollectionService
-// Contains: List<PaperCollection> findByOwner(Student), Optional<PaperCollection> findByIdAndOwner(Long, Student)
+// Paper Collection Repository
+// for storing and accessing student paper collections
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.model.*;

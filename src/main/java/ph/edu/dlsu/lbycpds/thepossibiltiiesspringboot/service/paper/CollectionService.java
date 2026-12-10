@@ -1,7 +1,7 @@
 package ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.service.paper;
 
 // Only the owner can change their collection.
-// Contains: create, rename, add paper, remove paper
+// Data Structures Used: List
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -23,6 +23,9 @@ public final class PaperComparators {
     public static final Comparator<Paper> BY_CALL_NUMBER =
             Comparator.comparing(Paper::getCallNumber, Comparator.nullsLast(String::compareToIgnoreCase))
                     .thenComparing(Paper::getTitle, Comparator.nullsLast(String::compareToIgnoreCase));
+    public static final Comparator<Paper> BY_AUTHOR =
+            Comparator.comparing(Paper::getAuthors, Comparator.nullsLast(String::compareToIgnoreCase))
+                    .thenComparingInt(Paper::getYear);
 
     public static Comparator<Paper> byField(String field) {
         if (field == null) {
@@ -31,6 +34,7 @@ public final class PaperComparators {
         return switch (field.trim().toLowerCase(Locale.ROOT)) {
             case "title" -> BY_TITLE;
             case "callnumber", "call_number", "call" -> BY_CALL_NUMBER;
+            case "author", "authors" -> BY_AUTHOR;
             default -> BY_YEAR;
         };
     }

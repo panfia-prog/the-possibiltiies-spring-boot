@@ -481,32 +481,6 @@ public class BPlusTree<K extends Comparable<K>> {
         return exists(extractKey(paper));
     }
 
-    public List<Paper> lookup(K key) {
-        List<Paper> matches = new ArrayList<>();
-        if (key == null) {
-            return matches;
-        }
-
-        BPlusTreeNode currentLeaf = findLeaf(key);
-        int pos = findLeafInsertPos(currentLeaf.records, key);
-
-        while (currentLeaf != null) {
-            for (int i = pos; i < currentLeaf.records.size(); i++) {
-                IndexedPaper<K> entry = currentLeaf.records.get(i);
-                int cmp = compareEntryToKey(entry, key);
-                if (cmp == 0) {
-                    matches.add(entry.paper);
-                } else if (cmp > 0) {
-                    return matches;
-                }
-            }
-            currentLeaf = currentLeaf.next;
-            pos = 0;
-        }
-
-        return matches;
-    }
-
     private void insertWithKey(K value, Paper paper) {
         if (value == null) {
             return;
@@ -567,24 +541,6 @@ public class BPlusTree<K extends Comparable<K>> {
         insert(newPaper);
     }
 
-    public List<Paper> rangeAscending() {
-        List<Paper> result = new ArrayList<>();
-        BPlusTreeNode currentLeaf = root;
-        while (currentLeaf != null && !currentLeaf.isLeaf) {
-            currentLeaf = currentLeaf.children.isEmpty() ? null : currentLeaf.children.get(0);
-        }
-
-        while (currentLeaf != null) {
-            for (int i = 0; i < currentLeaf.records.size(); i++) {
-                IndexedPaper<K> entry = currentLeaf.records.get(i);
-                result.add(entry.paper);
-            }
-            currentLeaf = currentLeaf.next;
-        }
-
-        return result;
-    }
-
     public List<Paper> rangeAscending(K start, K end) {
         List<Paper> result = new ArrayList<>();
         BPlusTreeNode currentLeaf = findLeaf(start);
@@ -614,19 +570,6 @@ public class BPlusTree<K extends Comparable<K>> {
             }
         }
 
-        return result;
-    }
-
-    public List<Paper> rangeDescending(K startHigh, K endLow) {
-        LinkedList<Paper> invertingStack = new LinkedList<>();
-        List<Paper> result = new ArrayList<>();
-        List<Paper> ascending = rangeAscending(endLow, startHigh);
-        for (Paper paper : ascending) {
-            invertingStack.push(paper);
-        }
-        while(!invertingStack.isEmpty()){
-            result.add(invertingStack.pop());
-        }
         return result;
     }
 

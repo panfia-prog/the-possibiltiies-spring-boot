@@ -7,7 +7,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
@@ -36,52 +35,108 @@ import ph.edu.dlsu.lbycpds.thepossibiltiiesspringboot.view.layout.MainLayout;
 @Route(value = "browse", layout = MainLayout.class)
 @PageTitle("Browse | The Possibilities")
 public class BrowseView extends VerticalLayout implements BeforeEnterObserver {
-    private final PaperSearchService searchService;                 // does the real searching
+    private static final String SORT_YEAR_ASC = "Ascending by Year";
+    private static final String SORT_YEAR_DESC = "Descending by Year";
+    private static final String SORT_AUTHOR_ASC = "Ascending by Author";
+    private static final String SORT_AUTHOR_DESC = "Descending by Author";
+
+    private final PaperSearchService searchService;
     private final PaperSortService sortService;
     private final PaperService paperService;
-    private final SearchBar searchBar = new SearchBar(this::search); // runs search() when used
-    private final Span resultCount = new Span();                    // "3 paper(s) found"
-    private final VerticalLayout results = new VerticalLayout();    // the list of PaperCards
+    private final SearchBar searchBar = new SearchBar(this::search);
+    private final Span resultCount = new Span();
+    private final VerticalLayout results = new VerticalLayout();
 
+    TextField callNumberField = new TextField("Call Number");
     IntegerField yearFrom = new IntegerField("From Year");
     IntegerField yearTo = new IntegerField("To Year");
     ComboBox<Department> departmentBox = new ComboBox<>("Department");
     ComboBox<Category> categoryBox = new ComboBox<>("Category");
-    ComboBox<String> directionBox = new ComboBox<>(" ");
+    ComboBox<String> sortOrderBox = new ComboBox<>("Sort Order");
     Button filterBtn = new Button("Filter");
     Button showAllBtn = new Button("Show All Papers");
 
-
-    public BrowseView(PaperSearchService searchService, CategoryService categoryService, PaperSortService sortService, PaperService paperService) {
+    public BrowseView(PaperSearchService searchService, CategoryService categoryService,
+                      PaperSortService sortService, PaperService paperService) {
         this.searchService = searchService;
         this.sortService = sortService;
         this.paperService = paperService;
+
+        setSizeFull();
         results.setPadding(false);
-        add(Theme.title("Browse Papers"), searchBar);
-        add(Theme.title("Filters"));
-        HorizontalLayout filterBar = new HorizontalLayout(
-                yearFrom, yearTo, departmentBox, categoryBox, directionBox, filterBtn, showAllBtn
-        );
-        add(filterBar, resultCount, results);
-        departmentBox.setItems(Department.values());
+        results.setWidthFull();
+        searchBar.setWidthFull();
+
+        callNumberField.setPlaceholder("e.g. SHS-STEM-2026-007");
+        callNumberField.setClearButtonVisible(true);
+        departmentBox.setItems(Department.STEM, Department.ABM, Department.GAS, Department.HUMSS, Department.ICT);
+        departmentBox.setClearButtonVisible(true);
+
         categoryBox.setItems(categoryService.list());
         categoryBox.setItemLabelGenerator(Category::getName);
-        directionBox.setItems("Ascending","Descending");
-        directionBox.setValue("Ascending");
+        categoryBox.setClearButtonVisible(true);
+
+        sortOrderBox.setItems(
+                SORT_YEAR_ASC,
+                SORT_YEAR_DESC,
+                SORT_AUTHOR_ASC,
+                SORT_AUTHOR_DESC
+        );
+        sortOrderBox.setValue(SORT_YEAR_ASC);
+
+        filterBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+        callNumberField.setWidthFull();
+        yearFrom.setWidthFull();
+        yearTo.setWidthFull();
+        departmentBox.setWidthFull();
+        categoryBox.setWidthFull();
+        sortOrderBox.setWidthFull();
+        filterBtn.setWidthFull();
+        showAllBtn.setWidthFull();
+
+        VerticalLayout filterPanel = new VerticalLayout(
+                Theme.title("Filters"),
+                callNumberField,
+                yearFrom,
+                yearTo,
+                departmentBox,
+                categoryBox,
+                sortOrderBox,
+                filterBtn,
+                showAllBtn
+        );
+        filterPanel.setWidth("280px");
+        filterPanel.setMinWidth("260px");
+        filterPanel.setPadding(true);
+        filterPanel.setSpacing(true);
+        filterPanel.getStyle()
+                .set("border", "1px solid var(--lumo-contrast-20pct)")
+                .set("border-radius", "var(--lumo-border-radius-l)")
+                .set("background", "var(--lumo-base-color)");
+
+        VerticalLayout resultsColumn = new VerticalLayout(resultCount, results);
+        resultsColumn.setPadding(false);
+        resultsColumn.setWidthFull();
+
+        HorizontalLayout mainContent = new HorizontalLayout(filterPanel, resultsColumn);
+        mainContent.setWidthFull();
+        mainContent.setAlignItems(Alignment.START);
+        mainContent.setFlexGrow(1, resultsColumn);
+
+        add(Theme.title("Browse Papers"), searchBar, mainContent);
         showPrompt();
 
         filterBtn.addClickListener(e -> applyFilters());
         showAllBtn.addClickListener(e -> showAll());
-//        departmentBox.addValueChangeListener(e -> applyFilters());
     }
 
     private void showAll() {
-        showResults(paperService.findPublicCatalog());
+        List<Paper> sorted = sortPapers(paperService.findPublicCatalog());
+        showResults(sorted);
     }
 
     private void applyFilters() {
-        boolean directionValue = !"Descending".equals(directionBox.getValue());
-
         List<Paper> filteredPapers;
         Integer fromYear = yearFrom.getValue();
         Integer toYear = yearTo.getValue();
@@ -97,6 +152,13 @@ public class BrowseView extends VerticalLayout implements BeforeEnterObserver {
             filteredPapers = new ArrayList<>(paperService.findByYearRange(effectiveFrom, effectiveTo));
         } else {
             filteredPapers = new ArrayList<>(paperService.findPublicCatalog());
+        }
+
+        String callNumber = callNumberField.getValue();
+        if (callNumber != null && !callNumber.isBlank()) {
+            Optional<Paper> matched = paperService.findPublicByCallNumber(callNumber.trim());
+            Set<Integer> allowedIds = matched.map(p -> Set.of(p.getId())).orElseGet(Set::of);
+            filteredPapers.removeIf(paper -> !allowedIds.contains(paper.getId()));
         }
 
         Department selectedDepartment = departmentBox.getValue();
@@ -115,14 +177,23 @@ public class BrowseView extends VerticalLayout implements BeforeEnterObserver {
             filteredPapers.removeIf(paper -> !allowedIds.contains(paper.getId()));
         }
 
-        List<Paper> sortedPapers = sortService.sort(filteredPapers, "year", directionValue);
-        showResults(sortedPapers);
+        showResults(sortPapers(filteredPapers));
     }
 
-    /**
-     * Runs every time the page opens.
-     * If we came from the Home search, the address has ?q=keywords, so we search right away.
-     */
+    private List<Paper> sortPapers(List<Paper> papers) {
+        String selectedSort = sortOrderBox.getValue();
+        if (SORT_YEAR_DESC.equals(selectedSort)) {
+            return sortService.sort(papers, "year", false);
+        }
+        if (SORT_AUTHOR_ASC.equals(selectedSort)) {
+            return sortService.sort(papers, "author", true);
+        }
+        if (SORT_AUTHOR_DESC.equals(selectedSort)) {
+            return sortService.sort(papers, "author", false);
+        }
+        return sortService.sort(papers, "year", true);
+    }
+
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
         event.getLocation().getQueryParameters().getParameters().getOrDefault("q", List.of())
@@ -132,25 +203,19 @@ public class BrowseView extends VerticalLayout implements BeforeEnterObserver {
                 });
     }
 
-    // Ask the search service, then show only the papers (we drop the scores)
     private void search(String keywords) {
-        // PaperSearchService uses InvertedIndex + Bm25Scorer and returns the
-        // results already ordered by BM25 score (best match first), so we keep that order
         List<Paper> papers = searchService.search(keywords).stream()
                 .map(SearchResult::getPaper)
                 .toList();
         showResults(papers);
     }
 
-
-    // Message shown before the user has searched
     private void showPrompt() {
         resultCount.setText("");
         results.removeAll();
         results.add(Theme.emptyMessage("Enter keywords above to search papers."));
     }
 
-    // Shows the count and one PaperCard per paper (or "No papers found.")
     private void showResults(List<Paper> papers) {
         results.removeAll();
         resultCount.setText(papers.size() + " paper(s) found");

@@ -134,7 +134,7 @@ public class SubmitPaperView extends VerticalLayout implements BeforeEnterObserv
 
         citationField.setPlaceholder("APA or standard citation");
 
-        departmentField.setItems(Department.values());
+        departmentField.setItems(Department.STEM, Department.ABM, Department.GAS, Department.HUMSS, Department.ICT);
         departmentField.setRequiredIndicatorVisible(true);
 
         categoriesField.setItems(categoryService.list());

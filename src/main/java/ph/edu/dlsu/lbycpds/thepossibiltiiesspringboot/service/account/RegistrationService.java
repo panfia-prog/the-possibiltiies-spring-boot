@@ -81,7 +81,7 @@ public class RegistrationService {
 
         String email = EmailValidator.normalize(rawEmail);
         if (!EmailValidator.isValidFormat(email)) throw new ValidationException("email", "Please enter a valid email address.");
-        if (!EmailValidator.isDlsuEmail(email)) throw new ValidationException("email", "Only @dlsud.edu.ph email addresses are allowed.");
+        if (!EmailValidator.isDlsuEmail(email)) throw new ValidationException("email", "Only @dlsu.edu.ph email addresses are allowed.");
         if (users.existsByEmail(email)) throw new ValidationException("email", "An account with that email already exists.");
 
         if (department == null) throw new ValidationException("department", "Please choose your SHS department.");

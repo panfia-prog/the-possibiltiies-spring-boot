@@ -15,7 +15,6 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
@@ -27,8 +26,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-// Admin sign up page. Same as the student page, plus the admin type
-// and the admin registration code (the shared code from application.properties).
 @Route("register-admin")
 @PageTitle("Admin sign up | The Possibilities")
 public class AdminRegistrationView extends VerticalLayout {
@@ -36,10 +33,9 @@ public class AdminRegistrationView extends VerticalLayout {
     public AdminRegistrationView(RegistrationService registration, AuthService auth) {
         setAlignItems(FlexComponent.Alignment.CENTER);
 
-        // the input fields
         TextField first = new TextField("First name");
         TextField last = new TextField("Last name");
-        EmailField email = new EmailField("Email (@dlsu.edu.ph)");
+        TextField email = new TextField("Email (@dlsu.edu.ph)");
         TextField idNumber = new TextField("ID number");
         ComboBox<Department> department = new ComboBox<>("SHS department");
         department.setItems(Department.values());
@@ -117,11 +113,17 @@ public class AdminRegistrationView extends VerticalLayout {
     }
 
     private void showError(ValidationException ex, Map<String, Consumer<String>> errors) {
-        Consumer<String> target = ex.getField() == null ? null : errors.get(ex.getField());
-        if (target == null) {
+        if (ex.getFieldErrors().isEmpty()) {
             Notification.show(ex.getMessage());
-        } else {
-            target.accept(ex.getMessage());
+            return;
         }
+        ex.getFieldErrors().forEach((field, message) -> {
+            Consumer<String> target = errors.get(field);
+            if (target != null) {
+                target.accept(message);
+            } else {
+                Notification.show(message);
+            }
+        });
     }
 }

@@ -14,7 +14,6 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
@@ -36,12 +35,11 @@ public class StudentRegistrationView extends VerticalLayout {
 
         TextField first = new TextField("First name");
         TextField last = new TextField("Last name");
-        EmailField email = new EmailField("Email (@dlsu.edu.ph)");
+        TextField email = new TextField("Email (@dlsu.edu.ph)");
         TextField idNumber = new TextField("ID number");
         ComboBox<Department> department = new ComboBox<>("SHS department");
-        // students can pick any strand except Librarian
         department.setItems(Arrays.stream(Department.values()).filter(d -> d != Department.LIBRARIAN).toList());
-        department.setItemLabelGenerator(Department::getLabel);   // shows the nice name in the dropdown
+        department.setItemLabelGenerator(Department::getLabel);
         PasswordField password = new PasswordField("Password (min 8 characters)");
         PasswordField confirm = new PasswordField("Confirm password");
 
@@ -54,7 +52,6 @@ public class StudentRegistrationView extends VerticalLayout {
         binder.forField(password).bind(StudentRegistrationForm::getPassword, StudentRegistrationForm::setPassword);
         binder.forField(confirm).bind(StudentRegistrationForm::getConfirmPassword, StudentRegistrationForm::setConfirmPassword);
 
-        // field name (used by ValidationException) -> what to do to show the error on that field
         Map<String, Consumer<String>> errors = new LinkedHashMap<>();
         errors.put("firstName", msg -> { first.setErrorMessage(msg); first.setInvalid(true); });
         errors.put("lastName", msg -> { last.setErrorMessage(msg); last.setInvalid(true); });
@@ -103,11 +100,17 @@ public class StudentRegistrationView extends VerticalLayout {
     }
 
     private void showError(ValidationException ex, Map<String, Consumer<String>> errors) {
-        Consumer<String> target = ex.getField() == null ? null : errors.get(ex.getField());
-        if (target == null) {
+        if (ex.getFieldErrors().isEmpty()) {
             Notification.show(ex.getMessage());
-        } else {
-            target.accept(ex.getMessage());
+            return;
         }
+        ex.getFieldErrors().forEach((field, message) -> {
+            Consumer<String> target = errors.get(field);
+            if (target != null) {
+                target.accept(message);
+            } else {
+                Notification.show(message);
+            }
+        });
     }
 }
